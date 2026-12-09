@@ -1,0 +1,20 @@
+[
+  {
+    "type": "message",
+    "user": "U03ZOE",
+    "text": "Heads up: the new trainers swapped 140 shifts this week, nearly all routine.",
+    "ts": "1791964800.000001"
+  },
+  {
+    "type": "message",
+    "user": "U01NOA",
+    "text": "Thanks Zoe, looking at the approval settings now.",
+    "ts": "1791965400.000002"
+  },
+  {
+    "type": "message",
+    "user": "U03ZOE",
+    "text": "Ideally we could set our own approval rules for swaps instead of waiting on you.",
+    "ts": "1791966000.000003"
+  }
+]

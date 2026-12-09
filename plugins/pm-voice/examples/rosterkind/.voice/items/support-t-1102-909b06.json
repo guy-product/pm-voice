@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1102-909b06",
+  "doc_hash": "909b068dccec08d9",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Cross-location schedule view",
+      "summary": "One barista was scheduled at two cafes on the same morning",
+      "quote": "One barista was scheduled at two cafes on the same morning.",
+      "speaker": "ben.ruiz@harborline.example",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Cross-location schedule view",
+      "summary": "Wants all locations shown together so double bookings across cafes are visible",
+      "quote": "Please show all locations together.",
+      "speaker": "ben.ruiz@harborline.example",
+      "severity": 2,
+      "area": "Scheduling"
+    }
+  ]
+}

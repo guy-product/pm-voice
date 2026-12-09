@@ -19,8 +19,8 @@ In order: an `Account:` line or column, the Slack channel, the email domains of 
 
 ```text
 account,stage,tier,arr,potential_arr,renewal,domains,slack_channels,aliases,owner,segment
-Vellmore Bank,customer,1,420000,,2027-02-15,vellmore.example,,Vellmore,Dana (CSM),
-Orvana Lending,poc,1,,300000,,orvana.example,,Orvana,Rafi (AE),
+Harborline Cafes,customer,1,420000,,2027-02-15,harborline.example,,Harborline,Dana (CSM),
+Northgate Hotels,poc,1,,300000,,northgate.example,,Northgate,Rafi (AE),
 ```
 
 Stage is `customer`, `poc`, `prospect`, `churned` or `lost`. Separate several domains, channels or aliases with `;`.

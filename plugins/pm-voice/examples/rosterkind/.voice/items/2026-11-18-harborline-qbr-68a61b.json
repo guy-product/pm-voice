@@ -1,0 +1,70 @@
+{
+  "doc_id": "2026-11-18-harborline-qbr-68a61b",
+  "doc_hash": "68a61b0982963b2a",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "Staff mobile app",
+      "summary": "The staff mobile app cut managers' daily time spent texting shifts from twenty minutes to about five",
+      "quote": "the staff mobile app is the thing my team would fight to keep",
+      "speaker": "Marta Okafor",
+      "severity": 1,
+      "area": "Staff app"
+    },
+    {
+      "type": "pain",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Adding about 400 seasonal staff in February, building every schedule by hand takes managers a full day each week",
+      "quote": "building every schedule by hand takes my managers a full day each week",
+      "speaker": "Marta Okafor",
+      "severity": 3,
+      "area": "Scheduling"
+    },
+    {
+      "type": "blocker",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Needs shifts filled automatically from availability with managers fixing gaps, or cannot staff 120 cafes for summer",
+      "quote": "Fill the shifts from availability and let the manager fix the gaps. Without that I cannot staff a hundred and twenty cafes for summer.",
+      "speaker": "Marta Okafor",
+      "severity": 3,
+      "area": "Scheduling"
+    },
+    {
+      "type": "churn_risk",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Renewal is in February and budget approval for another year is at risk if automatic scheduling is not there before summer hiring",
+      "quote": "If automatic scheduling is not there before summer hiring, I will have a hard time getting budget approved for another year.",
+      "speaker": "Marta Okafor",
+      "severity": 3,
+      "area": "Scheduling"
+    },
+    {
+      "type": "pain",
+      "theme": "Routine shift swap approval",
+      "summary": "About eight in ten swap requests are routine but each still waits for a manager to approve it",
+      "quote": "About eight out of ten swap requests are routine, and each one waits for a manager to approve it.",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "workaround",
+      "theme": "Multi-location schedule view",
+      "summary": "Exports every cafe's schedule to Excel each Monday and pastes them into one sheet to see all locations at once",
+      "quote": "export every cafe's schedule to Excel every Monday and paste them into one sheet, so I can see all my locations at once",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Multi-location schedule view",
+      "summary": "Wants one view of all cafes with the ability to move staff between locations, which would fully replace the spreadsheet",
+      "quote": "One view for all my cafes and let me move people between them.",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Scheduling"
+    }
+  ]
+}

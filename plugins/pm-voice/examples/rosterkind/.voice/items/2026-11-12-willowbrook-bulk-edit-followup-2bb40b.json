@@ -1,0 +1,34 @@
+{
+  "doc_id": "2026-11-12-willowbrook-bulk-edit-followup-2bb40b",
+  "doc_hash": "2bb40b1ead35eac6",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Bulk shift editing",
+      "summary": "Following up again on bulk editing of shifts, still with no date from the vendor",
+      "quote": "Still no date for bulk editing.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "workaround",
+      "theme": "Bulk shift editing",
+      "summary": "Changed another 280 shifts by hand this week because there is no bulk edit",
+      "quote": "We changed another 280 shifts by hand this week.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "bug",
+      "theme": "Time clock import failures",
+      "summary": "The time clock import failed again on Monday and was only noticed Tuesday afternoon",
+      "quote": "the time clock import failed again on Monday and we only noticed Tuesday afternoon",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Time clock import"
+    }
+  ]
+}

@@ -17,17 +17,17 @@ What it does for you:
 ## See it
 
 ```text
-Top themes (Fraudline, a made-up fraud-monitoring company, 35 documents, 130 checked items)
+Top themes (Rosterkind, a made-up staff scheduling app for cafes, shops and gyms, 35 documents, 131 checked items)
 
-| # | Theme                          | Score | Accounts | ARR   | Pipeline |
-| 1 | Reason codes on alerts         | 100   | 3        | $420K | $450K    |  64% from Vellmore Bank
-| 2 | Real-time integration          | 70    | 2        |       | $450K    |  65% from Orvana Lending
-| 3 | False positive alert volume    | 58    | 5        | $870K |          |
-| 4 | Regulator filing export        | 40    | 4        | $450K |          |
+| # | Theme                       | Score | Accounts | ARR   | Pipeline |
+| 1 | Automatic scheduling        | 100   | 3        | $420K | $450K    |
+| 2 | Live time clock connection  | 63    | 2        |       | $450K    |  65% from Northgate Hotels
+| 3 | Too many swap approvals     | 40    | 4        | $870K |          |
+| 4 | Payroll export              | 39    | 4        | $450K |          |
 
-Promise slipped: Orvana Lending, reason codes by the POC end (Rafi, 2026-11-10), now mid-January (Noa, 2026-12-03)
-Revenue at risk: Brantis Credit Union, $60K, renews in 22 days: bulk alert actions, core sync, false positives
-Lost to Sentrix: Dellbrook Card (churned), Tarnwick Remit (lost on goAML filing)
+Promise slipped: Northgate Hotels, automatic scheduling before the pilot ends (Rafi, 2026-11-10), now mid-January (Noa, 2026-12-03)
+Revenue at risk: Willowbrook Pharmacies, $60K, renews in 22 days: bulk edit shifts, payroll export, swap approvals
+Lost to Clockwell: Emberline Cinemas (churned on swap approvals), Tidewell Garden Centres (lost on payroll export)
 ```
 
 The report is one HTML file with tabs for themes, accounts, promises, POCs, competitors, lost deals, risk and coverage.

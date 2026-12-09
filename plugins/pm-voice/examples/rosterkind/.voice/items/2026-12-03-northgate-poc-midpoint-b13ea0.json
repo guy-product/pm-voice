@@ -1,0 +1,81 @@
+{
+  "doc_id": "2026-12-03-northgate-poc-midpoint-b13ea0",
+  "doc_hash": "b13ea03cc9e96faf",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "Scheduling time saved",
+      "summary": "Pilot managers spending 38 percent less time on scheduling beat the customer's expectations",
+      "quote": "That is better than I expected.",
+      "speaker": "Hannah Cole",
+      "severity": 1,
+      "area": "Scheduling"
+    },
+    {
+      "type": "question",
+      "theme": "Automatic scheduling",
+      "summary": "Asks where automatic scheduling is, since Rafi said they would have it before the pilot ends",
+      "quote": "Rafi said we would have it before the end of the pilot.",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Automatic scheduling"
+    },
+    {
+      "type": "promise",
+      "theme": "Automatic scheduling",
+      "summary": "Automatic scheduling is in development, realistically mid-January",
+      "quote": "It is in development. Realistically mid-January.",
+      "speaker": "Noa",
+      "severity": 3,
+      "area": "Automatic scheduling",
+      "due": "2027-01-15"
+    },
+    {
+      "type": "blocker",
+      "theme": "Automatic scheduling",
+      "summary": "Automatic scheduling landing mid-January is after their decision date, and she must justify picking a tool without it to her committee",
+      "quote": "That is after our decision date.",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Automatic scheduling"
+    },
+    {
+      "type": "competitor",
+      "theme": "Automatic scheduling",
+      "summary": "Clockwell already offers automatic scheduling",
+      "quote": "Clockwell already does it.",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Automatic scheduling",
+      "competitor": "Clockwell"
+    },
+    {
+      "type": "blocker",
+      "theme": "Live time clock connection",
+      "summary": "Cannot roll out on a nightly time clock file; a live time clock connection is the bigger issue",
+      "quote": "We cannot roll out on a nightly file.",
+      "speaker": "Sami Haddad",
+      "severity": 3,
+      "area": "Time clock integration"
+    },
+    {
+      "type": "request",
+      "theme": "Live time clock connection",
+      "summary": "A webhook their time clocks can post each clock-in to would be enough for phase one",
+      "quote": "If you had a webhook our time clocks could post each clock-in to, that would be enough for phase one.",
+      "speaker": "Sami Haddad",
+      "severity": 3,
+      "area": "Time clock integration"
+    },
+    {
+      "type": "promise",
+      "theme": "Live time clock connection",
+      "summary": "Noa will check what a clock-in webhook would take; the customer asked for an answer by next week",
+      "quote": "Let me check what it would take.",
+      "speaker": "Noa",
+      "severity": 2,
+      "area": "Time clock integration"
+    }
+  ]
+}

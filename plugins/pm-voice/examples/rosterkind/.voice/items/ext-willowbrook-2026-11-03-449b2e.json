@@ -1,0 +1,25 @@
+{
+  "doc_id": "ext-willowbrook-2026-11-03-449b2e",
+  "doc_hash": "449b2ecc51e4f447",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "bug",
+      "theme": "Time clock import reliability",
+      "summary": "The overnight time clock import failed again, leaving no hours since Saturday, the third failure since September",
+      "quote": "Time clock import failed overnight again, no hours since Saturday.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Time clock import"
+    },
+    {
+      "type": "request",
+      "theme": "Import failure alerts",
+      "summary": "Wants an alert when the time clock import fails instead of discovering it from empty timesheets",
+      "quote": "We need an alert when the import fails, not find out from empty timesheets.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Time clock import"
+    }
+  ]
+}

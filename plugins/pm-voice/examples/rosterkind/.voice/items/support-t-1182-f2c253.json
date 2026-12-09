@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1182-f2c253",
+  "doc_hash": "f2c253c5a070bdc0",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Bulk reassign shifts",
+      "summary": "Needs to hand 50+ shifts to another trainer in one action",
+      "quote": "Need to hand 50+ shifts to another trainer at once.",
+      "speaker": "zoe.adeyemi@saltmarsh.example",
+      "severity": 2,
+      "area": "Shifts"
+    }
+  ]
+}

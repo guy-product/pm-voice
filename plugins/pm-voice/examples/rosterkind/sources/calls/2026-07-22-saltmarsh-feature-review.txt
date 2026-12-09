@@ -1,0 +1,8 @@
+Title: Saltmarsh Fitness feature review
+Date: 2026-07-22
+Attendees: Omer (Rosterkind CSM), Zoe Adeyemi (Saltmarsh)
+
+Zoe Adeyemi: The new schedule view is a big improvement, thank you.
+Zoe Adeyemi: The thing we keep hitting is volume. One change to opening hours and we have a few hundred shifts to move by hand.
+Zoe Adeyemi: Some way to edit shifts in bulk would make a huge difference.
+Omer: Got it. I will log it.

@@ -1,0 +1,11 @@
+id,date,account,requester,subject,body,status
+T-1041,2026-08-19,Copperpot Bakeries,leo.brandt@copperpot.example,Swap requests piling up,"After the airport stores opened, swap requests tripled. 400+ requests this week, almost all routine.",closed
+T-1088,2026-09-08,Willowbrook Pharmacies,gail.morrow@willowbrook.example,Time clock import failed,"No hours since last night. The nightly time clock import seems to have failed. No notification was sent.",closed
+T-1102,2026-09-30,Harborline Cafes,ben.ruiz@harborline.example,Same person on two cafes,"One barista was scheduled at two cafes on the same morning. Please show all locations together.",open
+T-1120,2026-10-09,Saltmarsh Fitness,zoe.adeyemi@saltmarsh.example,Shift times in wrong time zone,"Shift times show head office time. Trainers in Amsterdam misread them. Please show local time or let us set a time zone per gym.",open
+T-1131,2026-10-16,Bramble Bookshops,tomas.weber@bramble.example,Time zone for Dublin shops,"Can shift times for our Dublin shops be shown in Dublin time?",open
+T-1149,2026-10-27,Willowbrook Pharmacies,gail.morrow@willowbrook.example,Bulk edit,"Need to select many shifts and change them at once.",open
+T-1163,2026-11-09,Harborline Cafes,ben.ruiz@harborline.example,Schedule takes all day,"Building next week's schedule for 20 cafes took my whole Monday again. Can it fill shifts from availability?",open
+T-1170,2026-11-16,Willowbrook Pharmacies,gail.morrow@willowbrook.example,Time clock import failed again,"Import failed Monday, noticed Tuesday afternoon. Please add failure alerts.",open
+T-1182,2026-11-26,Saltmarsh Fitness,zoe.adeyemi@saltmarsh.example,Bulk reassign,"Need to hand 50+ shifts to another trainer at once.",open
+T-1190,2026-12-01,Copperpot Bakeries,leo.brandt@copperpot.example,Overtime rule change,"Please change the overtime rule for our airport stores to 9 hours. Would prefer to change this ourselves.",open

@@ -1,0 +1,10 @@
+Title: Tidewell Garden Centres discovery call
+Date: 2026-09-15
+Attendees: Rafi (Rosterkind AE), Noa (Rosterkind PM), Felix Moreau (Tidewell, People Director)
+
+Felix Moreau: We run eleven garden centres. Our biggest cost is the manual work of getting hours into payroll.
+Felix Moreau: Any tool we buy has to send approved hours straight to payroll. That is a hard requirement, not a nice to have.
+Noa: Today we export timesheets as PDF and CSV. A direct payroll connection is not built yet.
+Felix Moreau: Then that is a problem. We also need the staff app in Polish and Portuguese, which I assume you have.
+Rafi: The app supports several languages.
+Felix Moreau: Good. Per-employee pricing would also be hard for us. Our staff numbers are very seasonal.

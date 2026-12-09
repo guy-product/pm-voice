@@ -1,0 +1,89 @@
+{
+  "doc_id": "2026-11-20-bramble-poc-review-1deb95",
+  "doc_hash": "1deb95f63b20f726",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "Staff mobile app",
+      "summary": "Booksellers picked up the staff app in a day without any training",
+      "quote": "Our booksellers picked it up in a day without any training.",
+      "speaker": "Tomas Weber",
+      "severity": 1,
+      "area": "Staff app"
+    },
+    {
+      "type": "pain",
+      "theme": "Live time clock connection",
+      "summary": "Hours arrive in a nightly file, so every timesheet is a day behind",
+      "quote": "Hours come over in a nightly file, so every timesheet is a day behind.",
+      "speaker": "Tomas Weber",
+      "severity": 2,
+      "area": "Time clock"
+    },
+    {
+      "type": "blocker",
+      "theme": "Live time clock connection",
+      "summary": "Needs a live connection to the time clocks before rolling out to every shop",
+      "quote": "We need a live connection to the time clocks before we can roll out to every shop.",
+      "speaker": "Tomas Weber",
+      "severity": 3,
+      "area": "Time clock"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Live time clock connection",
+      "summary": "A live time clock connection is a condition for rolling the pilot out to every shop",
+      "quote": "We need a live connection to the time clocks before we can roll out to every shop.",
+      "speaker": "Tomas Weber",
+      "severity": 3,
+      "status": "open",
+      "area": "Time clock"
+    },
+    {
+      "type": "objection",
+      "theme": "Seasonal staff pricing",
+      "summary": "Per-employee pricing is a problem because staff doubles in November and December, making the bill swing",
+      "quote": "per-employee pricing is a problem for us. Our staff doubles in November and December, so the bill would swing wildly.",
+      "speaker": "Ines Duarte",
+      "severity": 2,
+      "area": "Pricing"
+    },
+    {
+      "type": "request",
+      "theme": "Seasonal staff pricing",
+      "summary": "A flat fee per shop with a staff band would be much easier to get approved",
+      "quote": "A flat fee per shop with a staff band would be much easier to get approved.",
+      "speaker": "Ines Duarte",
+      "severity": 2,
+      "area": "Pricing"
+    },
+    {
+      "type": "bug",
+      "theme": "Location time zones",
+      "summary": "Dublin shops see shift times in London time",
+      "quote": "our Dublin shops see shift times in London time",
+      "speaker": "Tomas Weber",
+      "severity": 1,
+      "area": "Scheduling"
+    },
+    {
+      "type": "pain",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Building the Christmas schedule by hand is brutal",
+      "quote": "building the Christmas schedule by hand is brutal",
+      "speaker": "Tomas Weber",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Needs the schedule to fill itself from staff availability",
+      "quote": "We need the schedule to fill itself from availability.",
+      "speaker": "Tomas Weber",
+      "severity": 2,
+      "area": "Scheduling"
+    }
+  ]
+}

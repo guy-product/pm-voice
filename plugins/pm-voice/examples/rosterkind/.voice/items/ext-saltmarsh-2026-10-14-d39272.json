@@ -1,0 +1,25 @@
+{
+  "doc_id": "ext-saltmarsh-2026-10-14-d39272",
+  "doc_hash": "d3927243799cec38",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Swap approval workload",
+      "summary": "New trainers swapped 140 shifts in one week, nearly all routine, and each one went through approval",
+      "quote": "the new trainers swapped 140 shifts this week, nearly all routine",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "request",
+      "theme": "Custom swap approval rules",
+      "summary": "Wants to set their own approval rules for shift swaps instead of waiting on the vendor",
+      "quote": "Ideally we could set our own approval rules for swaps instead of waiting on you.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Shift swaps"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Copperpot Bakeries monthly check-in",
+  "date": "2026-11-25",
+  "attendees": ["Dana (Rosterkind CSM)", "Priya Natarajan (Copperpot, HR Manager)", "Leo Brandt (Copperpot, Store Operations)"],
+  "transcript": [
+    {"speaker": "Dana", "start": "00:00:03", "text": "Thanks both. Where should we start?"},
+    {"speaker": "Priya Natarajan", "start": "00:00:08", "text": "Let's start with payroll. We were told in August that a direct export to our payroll system would be ready in Q1. Is that still the plan?"},
+    {"speaker": "Dana", "start": "00:00:19", "text": "That is still the plan as far as I know, I will confirm the date with product."},
+    {"speaker": "Priya Natarajan", "start": "00:00:25", "text": "Please do. Today my team retypes every timesheet into payroll by hand. It takes about forty minutes per store and we run payroll for sixty stores."},
+    {"speaker": "Leo Brandt", "start": "00:00:41", "text": "From store operations, swap requests went up after we opened the new airport stores. Most of the new requests are simple swaps between people on the same team."},
+    {"speaker": "Leo Brandt", "start": "00:00:55", "text": "We would love to set our own overtime rules per store instead of opening a ticket every time."},
+    {"speaker": "Dana", "start": "00:01:06", "text": "So self-serve overtime rules by store."},
+    {"speaker": "Leo Brandt", "start": "00:01:10", "text": "Yes. And the shift times show in the head office time zone, so the airport night crew keeps turning up an hour early."},
+    {"speaker": "Priya Natarajan", "start": "00:01:22", "text": "Also, can we see all stores in one view? Our area managers cover five or six stores each."},
+    {"speaker": "Dana", "start": "00:01:31", "text": "You are the second customer this month to ask for that."}
+  ]
+}

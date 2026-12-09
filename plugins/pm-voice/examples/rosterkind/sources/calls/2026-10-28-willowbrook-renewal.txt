@@ -1,0 +1,13 @@
+Title: Willowbrook Pharmacies renewal conversation
+Date: 2026-10-28
+Attendees: Omer (Rosterkind CSM), Rafi (Rosterkind AE), Gail Morrow (Willowbrook, Operations Director)
+
+Omer: Renewal is coming up at year end. How do you feel about the product?
+Gail Morrow: Honestly, mixed. I have two area managers and they spend most of Monday approving swap requests one by one.
+Gail Morrow: I need to be able to select fifty shifts and change them in one go. Editing each one is killing us.
+Rafi: Editing shifts in bulk is something we hear about.
+Gail Morrow: I have asked for it four times now. I am starting to wonder if anyone is listening.
+Gail Morrow: The other thing is payroll. We are small, we cannot afford someone retyping timesheets into payroll.
+Gail Morrow: And the time clock import breaks every couple of weeks. When it fails nobody tells us until the timesheets come up empty.
+Omer: That last one I did not know about. Let me open a ticket today.
+Gail Morrow: If bulk editing is not there by renewal, I will have to look at other options. Price matters for a business our size.

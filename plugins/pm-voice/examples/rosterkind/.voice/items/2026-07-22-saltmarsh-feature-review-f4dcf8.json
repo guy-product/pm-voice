@@ -1,0 +1,34 @@
+{
+  "doc_id": "2026-07-22-saltmarsh-feature-review-f4dcf8",
+  "doc_hash": "f4dcf856484a61b9",
+  "sentiment": 1,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "New schedule view",
+      "summary": "Values the new schedule view as a big improvement",
+      "quote": "The new schedule view is a big improvement",
+      "speaker": "Zoe Adeyemi",
+      "severity": 1,
+      "area": "Schedule"
+    },
+    {
+      "type": "pain",
+      "theme": "Bulk shift editing",
+      "summary": "One change to opening hours leaves a few hundred shifts to move by hand",
+      "quote": "One change to opening hours and we have a few hundred shifts to move by hand.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Schedule"
+    },
+    {
+      "type": "request",
+      "theme": "Bulk shift editing",
+      "summary": "Asks for a way to edit shifts in bulk",
+      "quote": "Some way to edit shifts in bulk would make a huge difference.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Schedule"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "doc_id": "2026-09-02-harborline-weekly-fe5404",
+  "doc_hash": "fe54041b74cdc5a2",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "No-show alert",
+      "summary": "The no-show alert helped them cover two empty opening shifts they would have missed",
+      "quote": "We covered two empty opening shifts last week that we would have missed before.",
+      "speaker": "Ben Ruiz",
+      "severity": 1,
+      "area": "No-show alert"
+    },
+    {
+      "type": "pain",
+      "theme": "Swap request approval load",
+      "summary": "Most of a manager's Monday goes to approving swaps that are obviously fine",
+      "quote": "Most of my Monday goes to approving swaps that are obviously fine.",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "request",
+      "theme": "Availability on schedule screen",
+      "summary": "Wants each person's availability shown on the schedule screen instead of opening their profile in another tab",
+      "quote": "seeing each person's availability right on the schedule screen",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Schedule"
+    },
+    {
+      "type": "workaround",
+      "theme": "Availability on schedule screen",
+      "summary": "Managers open two screens side by side to fill each shift, which doubles the time",
+      "quote": "Every time we fill a shift, the manager opens two screens side by side. It doubles the time.",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Schedule"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {"id": "U01OMER", "name": "omer", "real_name": "Omer (Rosterkind CSM)", "profile": {"email": "omer@rosterkind.example"}},
+  {"id": "U01RAFI", "name": "rafi", "real_name": "Rafi (Rosterkind AE)", "profile": {"email": "rafi@rosterkind.example"}},
+  {"id": "U01NOA", "name": "noa", "real_name": "Noa (Rosterkind PM)", "profile": {"email": "noa@rosterkind.example"}},
+  {"id": "U02GAIL", "name": "gail.morrow", "real_name": "Gail Morrow", "profile": {"email": "gail.morrow@willowbrook.example"}},
+  {"id": "U03ZOE", "name": "zoe.adeyemi", "real_name": "Zoe Adeyemi", "profile": {"email": "zoe.adeyemi@saltmarsh.example"}},
+  {"id": "U03KAI", "name": "kai.lindqvist", "real_name": "Kai Lindqvist", "profile": {"email": "kai.lindqvist@saltmarsh.example"}},
+  {"id": "U04TOMAS", "name": "tomas.weber", "real_name": "Tomas Weber", "profile": {"email": "tomas.weber@bramble.example"}}
+]

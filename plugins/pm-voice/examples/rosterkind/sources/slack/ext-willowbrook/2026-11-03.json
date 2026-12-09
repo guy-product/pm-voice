@@ -1,0 +1,20 @@
+[
+  {
+    "type": "message",
+    "user": "U02GAIL",
+    "text": "Morning. Time clock import failed overnight again, no hours since Saturday. Can someone look?",
+    "ts": "1793692800.000001"
+  },
+  {
+    "type": "message",
+    "user": "U01OMER",
+    "text": "On it, escalating to support now.",
+    "ts": "1793693400.000002"
+  },
+  {
+    "type": "message",
+    "user": "U02GAIL",
+    "text": "This is the third time since September. We need an alert when the import fails, not find out from empty timesheets.",
+    "ts": "1793694000.000003"
+  }
+]

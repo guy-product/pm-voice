@@ -1,0 +1,24 @@
+WEBVTT
+
+NOTE Northgate Hotels pilot kickoff, 2026-11-10. Attendees: Rafi (Rosterkind AE), Yuval (Rosterkind Solutions Engineer), Hannah Cole (Northgate, VP People), Sami Haddad (Northgate, Head of IT)
+
+00:00:02.000 --> 00:00:10.000
+<v Rafi>Welcome everyone. Let's agree on what success looks like for the next six weeks.
+
+00:00:11.000 --> 00:00:29.000
+<v Hannah Cole>Three things. First, cut the time managers spend on scheduling by at least thirty percent compared to our current tool. Second, the schedule has to build itself from staff availability. Third, hours have to reach our time clock system without a nightly upload.
+
+00:00:30.000 --> 00:00:41.000
+<v Yuval>Today we sync with time clocks through a nightly file. A live connection is something we are building.
+
+00:00:42.000 --> 00:00:55.000
+<v Sami Haddad>A nightly file will not work for us. Our front desk staff clock in and out all day. If the hours land the next morning, managers cannot see who is actually on shift.
+
+00:00:56.000 --> 00:01:08.000
+<v Hannah Cole>We are also looking at Clockwell. Their demo built a full week's schedule in one click. That is the bar.
+
+00:01:09.000 --> 00:01:20.000
+<v Rafi>Automatic scheduling is coming. I can commit that you will see it working on your hotels before the pilot ends in December.
+
+00:01:21.000 --> 00:01:27.000
+<v Hannah Cole>Good. If we see that, it changes the conversation.

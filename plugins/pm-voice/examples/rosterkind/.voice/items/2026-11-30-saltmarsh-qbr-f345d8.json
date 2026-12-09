@@ -1,0 +1,70 @@
+{
+  "doc_id": "2026-11-30-saltmarsh-qbr-f345d8",
+  "doc_hash": "f345d8cc33ca84a7",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "Staff app",
+      "summary": "Trainers say the staff app is the best part of the product",
+      "quote": "Our trainers say it is the best part of the product.",
+      "speaker": "Kai Lindqvist",
+      "severity": 1,
+      "area": "Staff app"
+    },
+    {
+      "type": "pain",
+      "theme": "Shift swaps by new trainers",
+      "summary": "Every new trainer swaps most of their shifts in their first month, creating too many swap requests",
+      "quote": "Every new trainer swaps most of their shifts in the first month.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Swap requests"
+    },
+    {
+      "type": "request",
+      "theme": "Bulk edit shifts",
+      "summary": "Needs to edit shifts in bulk; an opening-hours change means about two hundred shifts to move",
+      "quote": "And we need to edit shifts in bulk.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "workaround",
+      "theme": "Bulk edit shifts",
+      "summary": "When opening hours change they move two hundred shifts one by one",
+      "quote": "When we change opening hours we get two hundred shifts to move and we move them one by one.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Bulk reassign shifts",
+      "summary": "Bulk editing must cover both moving shift times and reassigning shifts to another trainer",
+      "quote": "Move the times and hand them to another trainer, in bulk.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Payroll export",
+      "summary": "Pays staff in two countries; a direct payroll export would save the payroll team a full day a week",
+      "quote": "A direct payroll export would save my team a full day a week.",
+      "speaker": "Kai Lindqvist",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "bug",
+      "theme": "Shift time zones",
+      "summary": "Shift times shown in the wrong time zone made a trainer miss a 6am class last month",
+      "quote": "Shift times in the wrong zone made a trainer miss a 6am class last month.",
+      "speaker": "Kai Lindqvist",
+      "severity": 2,
+      "area": "Scheduling"
+    }
+  ]
+}

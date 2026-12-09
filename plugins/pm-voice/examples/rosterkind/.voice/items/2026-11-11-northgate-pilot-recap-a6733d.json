@@ -1,0 +1,40 @@
+{
+  "doc_id": "2026-11-11-northgate-pilot-recap-a6733d",
+  "doc_hash": "a6733df9cd7a0959",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "poc_criterion",
+      "theme": "Scheduling time reduction",
+      "summary": "Agreed criterion: manager scheduling time down at least 30% against the current tool, decision on December 20",
+      "quote": "Time managers spend on scheduling down at least 30% against your current tool.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Scheduling",
+      "due": "2026-12-20",
+      "status": "open"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Agreed criterion: automatic scheduling from staff availability working on their hotels before the pilot ends on December 20",
+      "quote": "Automatic scheduling from staff availability, working on your hotels before the pilot ends on December 20.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Scheduling",
+      "due": "2026-12-20",
+      "status": "open"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Live time clock sync",
+      "summary": "Recap states the time clock criterion as only a path to a live connection, softer than the customer's no-nightly-upload requirement",
+      "quote": "A path to a live connection with your time clock system.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Time clock import",
+      "due": "2026-12-20",
+      "status": "open"
+    }
+  ]
+}

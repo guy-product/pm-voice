@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1149-fb8dc5",
+  "doc_hash": "fb8dc51d80fcacf1",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Bulk edit shifts",
+      "summary": "Needs to select many shifts and change them at once",
+      "quote": "Need to select many shifts and change them at once.",
+      "speaker": "gail.morrow@willowbrook.example",
+      "severity": 2,
+      "area": "Shifts"
+    }
+  ]
+}

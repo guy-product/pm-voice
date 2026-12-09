@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1131-2aa66b",
+  "doc_hash": "2aa66ba1d891b708",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Per-location time zones",
+      "summary": "Wants shift times for their Dublin shops shown in Dublin time",
+      "quote": "Can shift times for our Dublin shops be shown in Dublin time?",
+      "speaker": "tomas.weber@bramble.example",
+      "severity": 2,
+      "area": "Shifts"
+    }
+  ]
+}

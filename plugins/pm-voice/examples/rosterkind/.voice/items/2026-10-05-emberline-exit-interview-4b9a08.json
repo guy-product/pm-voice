@@ -1,0 +1,43 @@
+{
+  "doc_id": "2026-10-05-emberline-exit-interview-4b9a08",
+  "doc_hash": "4b9a08d1277f596a",
+  "sentiment": -2,
+  "items": [
+    {
+      "type": "churn_risk",
+      "theme": "Trusted-staff swaps without approval",
+      "summary": "They left because they could not keep up with swap approvals and the trusted-staff swaps they asked for never came",
+      "quote": "We could not keep up, and the trusted-staff swaps we asked for never came.",
+      "speaker": "Ruth Kessler",
+      "severity": 3,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "competitor",
+      "theme": "Self-serve approval and overtime rules",
+      "summary": "Moving to Clockwell, which lets them set their own approval and overtime rules without a support ticket",
+      "quote": "We are moving to Clockwell. They let us set our own approval and overtime rules without a ticket to your team.",
+      "speaker": "Ruth Kessler",
+      "severity": 3,
+      "competitor": "Clockwell"
+    },
+    {
+      "type": "request",
+      "theme": "Self-serve approval and overtime rules",
+      "summary": "Wants to set their own approval and overtime rules without raising a ticket",
+      "quote": "They let us set our own approval and overtime rules without a ticket to your team.",
+      "speaker": "Ruth Kessler",
+      "severity": 2,
+      "area": "Settings"
+    },
+    {
+      "type": "praise",
+      "theme": "Staff app",
+      "summary": "The staff app was good and their ushers will miss it",
+      "quote": "I will say the staff app was good. Our ushers will miss it.",
+      "speaker": "Ruth Kessler",
+      "severity": 1,
+      "area": "Staff app"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "doc_id": "ext-saltmarsh-2026-12-04-c5fa3c",
+  "doc_hash": "c5fa3c116d45ff55",
+  "sentiment": 1,
+  "items": [
+    {
+      "type": "question",
+      "theme": "Payroll export",
+      "summary": "Asks whether the payroll export is on the roadmap for H1",
+      "quote": "is the payroll export on the roadmap for H1?",
+      "speaker": "Kai Lindqvist",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "request",
+      "theme": "Payroll export",
+      "summary": "Their Dutch gyms need the payroll export before April",
+      "quote": "Our Dutch gyms need it before April.",
+      "speaker": "Kai Lindqvist",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "promise",
+      "theme": "Payroll export",
+      "summary": "Payroll export is being scoped; Noa will confirm timing in January",
+      "quote": "It is being scoped now, I will confirm timing in January.",
+      "speaker": "Noa (Rosterkind PM)",
+      "severity": 2,
+      "area": "Payroll",
+      "due": "2027-01-31"
+    },
+    {
+      "type": "praise",
+      "theme": "Staff app",
+      "summary": "Trainers say the staff app saves them hours every week",
+      "quote": "the staff app is saving them hours every week.",
+      "speaker": "Kai Lindqvist",
+      "severity": 1,
+      "area": "Staff app"
+    }
+  ]
+}

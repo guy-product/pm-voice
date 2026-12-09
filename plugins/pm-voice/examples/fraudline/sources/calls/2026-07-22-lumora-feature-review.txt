@@ -1,8 +1,0 @@
-Title: Lumora Neobank feature review
-Date: 2026-07-22
-Attendees: Omer (Fraudline CSM), Zoe Adeyemi (Lumora)
-
-Zoe Adeyemi: The new case view is a big improvement, thank you.
-Zoe Adeyemi: The thing we keep hitting is volume. A single misfiring rule and we have a few hundred alerts to clear by hand.
-Zoe Adeyemi: Some way to close alerts in bulk would make a huge difference.
-Omer: Got it. I will log it.

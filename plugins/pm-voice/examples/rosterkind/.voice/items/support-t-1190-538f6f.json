@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1190-538f6f",
+  "doc_hash": "538f6ff12b76953f",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Self-serve overtime rules",
+      "summary": "Wants to change the overtime rule (airport stores to 9 hours) themselves instead of through support",
+      "quote": "Would prefer to change this ourselves.",
+      "speaker": "leo.brandt@copperpot.example",
+      "severity": 2,
+      "area": "Overtime rules"
+    }
+  ]
+}

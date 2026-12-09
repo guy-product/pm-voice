@@ -1,0 +1,34 @@
+{
+  "doc_id": "ext-willowbrook-2026-11-19-f94d4e",
+  "doc_hash": "f94d4e12020efae4",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "workaround",
+      "theme": "Bulk shift editing",
+      "summary": "After another opening hours change, edited 190 shifts by hand",
+      "quote": "Changed opening hours again, 190 shifts. Editing by hand again.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Bulk shift editing",
+      "summary": "Asks again for bulk editing, the one change that would most improve her managers' week",
+      "quote": "Bulk editing is the one thing that would change my managers' week.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "promise",
+      "theme": "Bulk shift editing",
+      "summary": "CSM raised bulk editing with product again and will share a date as soon as there is one",
+      "quote": "I will share as soon as there is a date",
+      "speaker": "Omer (Rosterkind CSM)",
+      "severity": 1,
+      "area": "Scheduling"
+    }
+  ]
+}
