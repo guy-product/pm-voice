@@ -384,6 +384,7 @@ def read_file(path: Path, base: Path, kind: str | None) -> list[Doc]:
 def collect(base: Path, sources: list[dict]) -> tuple[list[Doc], list[str]]:
     docs: list[Doc] = []
     skipped: list[str] = []
+    base = base.resolve()  # a symlinked or ".." path must match the resolved source folders below
     for src in sources:
         root = (base / src.get("path", "sources")).resolve()
         kind = src.get("kind")
