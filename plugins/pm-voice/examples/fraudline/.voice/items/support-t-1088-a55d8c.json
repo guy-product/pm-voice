@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1088-a55d8c",
+  "doc_hash": "a55d8c4c676317c7",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "bug",
+      "theme": "Core banking sync reliability",
+      "summary": "The nightly core banking sync appears to have failed and no alerts have come in since last night",
+      "quote": "The nightly core banking sync seems to have failed.",
+      "speaker": "gail.morrow@brantis.example",
+      "severity": 2,
+      "area": "Integrations"
+    },
+    {
+      "type": "pain",
+      "theme": "Sync failure notification",
+      "summary": "The sync failure raised no notification, so the gap in alerts went unnoticed",
+      "quote": "No notification was sent.",
+      "speaker": "gail.morrow@brantis.example",
+      "severity": 2,
+      "area": "Integrations"
+    }
+  ]
+}

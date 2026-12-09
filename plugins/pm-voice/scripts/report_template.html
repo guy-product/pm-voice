@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__: customer voice</title>
+<style>
+:root{--bg:#f7f7f5;--panel:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#e4e3de;--accent:#2f5bd3;--accent-soft:#e8eefc;
+--cust:#2e7d4f;--poc:#2f5bd3;--prospect:#8a5cc2;--churned:#b5473a;--lost:#9a6a1f;--bad:#b5473a;--warn:#a86b00;--ok:#2e7d4f;--bar:#2f5bd3}
+html.dark{--bg:#141413;--panel:#1e1e1c;--ink:#ecebe6;--muted:#9c9b95;--line:#33322f;--accent:#7f9cf0;--accent-soft:#25304d;
+--cust:#6cc28f;--poc:#7f9cf0;--prospect:#b493e0;--churned:#e0857a;--lost:#d9a95a;--bad:#e0857a;--warn:#e0b35a;--ok:#6cc28f;--bar:#7f9cf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:650}
+header .meta{color:var(--muted);font-size:13px}
+header .sp{flex:1}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+main{max-width:1240px;margin:0 auto;padding:20px 28px 60px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+nav button{border-radius:999px;padding:6px 14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar select,.bar input{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.chip.customer{color:var(--cust);border-color:var(--cust)}.chip.poc{color:var(--poc);border-color:var(--poc)}
+.chip.prospect{color:var(--prospect);border-color:var(--prospect)}.chip.churned{color:var(--churned);border-color:var(--churned)}
+.chip.lost{color:var(--lost);border-color:var(--lost)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+details.card>summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:600}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:before{content:"\25B8";display:inline-block;width:16px;color:var(--muted);transition:transform .15s}
+details.card[open]>summary:before{transform:rotate(90deg)}
+.pad{padding:4px 16px 14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--accent-soft)}
+tr.detail td{background:var(--bg);padding:14px 18px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score{display:flex;align-items:center;gap:8px;min-width:130px}
+.score .track{flex:1;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
+.score .fill{height:100%;background:var(--bar)}
+.flag{font-size:12px;color:var(--warn);font-weight:600}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.muted{color:var(--muted)}
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:10px 0}
+.quote q{font-size:15px}
+.quote .src{font-size:12px;color:var(--muted);margin-top:3px}
+.type{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 26px}
+.sliders label{display:flex;flex-direction:column;font-size:13px}
+.sliders .v{font-weight:600;color:var(--accent)}
+.sliders input[type=range]{width:100%}
+.spark{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}
+.spark i{display:block;width:5px;border-radius:1px}
+.empty{padding:22px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span class="meta" id="meta"></span>
+  <span class="sp"></span>
+  <button id="dark">Dark</button>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <details class="card" id="weights"><summary>Weights</summary><div class="pad">
+    <div class="sliders" id="sliders"></div>
+    <p><button id="reset">Back to the config weights</button></p>
+  </div></details>
+  <nav id="tabs"></nav>
+  <div class="bar" id="filters"></div>
+  <div id="view"></div>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = n => !n ? "" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n/1e3) + "K" : "$" + n;
+const cfgW = JSON.parse(JSON.stringify(DATA.weights));
+let W = JSON.parse(JSON.stringify(cfgW));
+const state = {tab: "Themes", stage: new Set(DATA.stages), account: "", since: "", text: "", open: new Set()};
+
+// ---------- scoring: the same math as voice_score.py ----------
+function accountValues(accounts, w) {
+  const moneyOf = {}; let top = 0; const tiers = [];
+  for (const [a, r] of Object.entries(accounts)) {
+    moneyOf[a] = r.arr || r.potential_arr || 0; top = Math.max(top, moneyOf[a]);
+    if (r.tier) tiers.push(r.tier);
+  }
+  top = top || 1;
+  const lo = tiers.length ? Math.min(...tiers) : 1, hi = tiers.length ? Math.max(...tiers) : 1;
+  const out = {};
+  for (const [a, r] of Object.entries(accounts)) {
+    let ts = 0;
+    if (r.tier && hi > lo) ts = (hi - r.tier) / (hi - lo); else if (r.tier) ts = 1;
+    const base = 1 + w.revenue * moneyOf[a] / top + w.tier * ts;
+    out[a] = Math.round((w.stage[r.stage || "customer"] ?? 1) * base * 1e6) / 1e6;
+  }
+  return out;
+}
+function recency(d, today, half) {
+  if (!half || !d) return 1;
+  const age = Math.round((Date.parse(today) - Date.parse(d)) / 86400000);
+  if (isNaN(age)) return 1;
+  return Math.pow(0.5, Math.max(age, 0) / half);
+}
+function itemWeight(it, w, today) {
+  const sev = parseInt(it.severity || 2);
+  const sevMult = 1 + (sev - 1) * w.severity / 5;
+  const rel = it.relayed ? w.relayed : 1;
+  return (w.type[it.type] ?? 1) * sevMult * rel * (w.source[it.kind] ?? 1) * recency(it.date, today, w.half_life_days);
+}
+function score(items, accounts, w, today) {
+  const vals = accountValues(accounts, w), ranked = new Set(DATA.ranked_types), by = {};
+  for (const it of items) {
+    if (!ranked.has(it.type)) continue;
+    const a = it.account || "(unassigned)";
+    ((by[it.theme] ??= {})[a] ??= []).push(it);
+  }
+  const rows = [];
+  for (const [theme, per] of Object.entries(by)) {
+    let total = 0, arr = 0, pipe = 0, mentions = 0, top = 0, last = "";
+    const contrib = {};
+    for (const [a, its] of Object.entries(per)) {
+      const best = Math.max(...its.map(i => itemWeight(i, w, today)));
+      const c = (vals[a] ?? 0.5) * best * (1 + w.depth * Math.log2(its.length));
+      contrib[a] = c; total += c; mentions += its.length; top = Math.max(top, its.length);
+      for (const i of its) if (i.date > last) last = i.date;
+      const r = accounts[a] || {};
+      if (r.stage === "customer") arr += r.arr || 0;
+      else if (r.stage === "poc" || r.stage === "prospect") pipe += r.potential_arr || 0;
+    }
+    const n = Object.keys(per).length;
+    rows.push({theme, score: total, accounts: n, mentions, arr, pipeline: pipe, contrib, last,
+               topShare: total ? Math.max(...Object.values(contrib)) / total : 0,
+               topAccount: Object.keys(contrib).sort((x, y) => contrib[y] - contrib[x])[0] || "",
+               get loud() { return this.accounts > 1 && this.topShare > 0.6; }});
+  }
+  rows.sort((a, b) => b.score - a.score || a.theme.localeCompare(b.theme));
+  return rows;
+}
+if (typeof module !== "undefined") module.exports = {score, accountValues};
+
+// ---------- filters ----------
+function filtered() {
+  const t = state.text.toLowerCase();
+  return DATA.items.filter(i =>
+    (!i.stage || state.stage.has(i.stage)) &&
+    (!state.account || i.account === state.account) &&
+    (!state.since || i.date >= state.since) &&
+    (!t || (i.theme + " " + i.summary + " " + i.quote + " " + i.account).toLowerCase().includes(t)));
+}
+const stageChip = a => { const s = (DATA.accounts[a] || {}).stage || ""; return `<span class="chip ${s}" title="${esc(s)}">${esc(a)}</span>`; };
+function quoteHTML(i) {
+  const rel = i.relayed ? ' <span class="flag">relayed by your team</span>' : "";
+  return `<div class="quote"><div class="type">${esc(DATA.types[i.type])} · severity ${i.severity}${rel}</div>
+    <q>${esc(i.quote)}</q>
+    <div class="src">${esc(i.speaker)}, ${esc(i.account)}, ${esc(i.date)}, ${esc(i.kind)}: ${esc(i.title)} · <span title="${esc(i.path)}">${esc(i.id)}</span></div>
+    ${i.summary ? `<div class="muted">${esc(i.summary)}</div>` : ""}</div>`;
+}
+function evidenceMD(theme, its) {
+  const L = [`### ${theme}`, ""];
+  for (const i of its) L.push(`- ${i.account} (${(DATA.accounts[i.account]||{}).stage||""}), ${i.date}, ${i.speaker}: "${i.quote}" [${i.kind}: ${i.title}]`);
+  return L.join("\n");
+}
+
+// ---------- views ----------
+const TABS = ["Themes", "Accounts", "Promises", "POCs", "Competitors", "Lost deals", "Risk", "Coverage"];
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(t => `<button class="${t === state.tab ? "on" : ""}" data-tab="${t}">${t}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.open.clear(); history.replaceState(null, "", "#" + encodeURIComponent(state.tab)); render(); });
+}
+function renderFilters() {
+  const accts = Object.keys(DATA.accounts).sort();
+  $("#filters").innerHTML = `<div class="chips">${DATA.stages.map(s => `<button class="${state.stage.has(s) ? "on" : ""}" data-stage="${s}">${s}</button>`).join("")}</div>
+    <select id="acct"><option value="">All accounts</option>${accts.map(a => `<option ${a === state.account ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+    <label class="muted">Since <input type="date" id="since" value="${state.since}"></label>
+    <input id="q" placeholder="Search quotes and themes" value="${esc(state.text)}" size="26">`;
+  $("#filters").querySelectorAll("[data-stage]").forEach(b => b.onclick = () => {
+    const s = b.dataset.stage; state.stage.has(s) ? state.stage.delete(s) : state.stage.add(s); render(); });
+  $("#acct").onchange = e => { state.account = e.target.value; render(); };
+  $("#since").onchange = e => { state.since = e.target.value; render(); };
+  $("#q").oninput = e => { state.text = e.target.value; renderView(); };
+}
+function toggleRows(root) {
+  root.querySelectorAll("tr.row").forEach(tr => tr.onclick = () => {
+    const k = tr.dataset.k; state.open.has(k) ? state.open.delete(k) : state.open.add(k); renderView(); });
+  root.querySelectorAll("[data-copy]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy)); b.textContent = "Copied"; });
+}
+
+function viewThemes(items) {
+  const rows = score(items, DATA.accounts, W, DATA.today);
+  if (!rows.length) return `<div class="empty">No themes match these filters.</div>`;
+  const best = rows[0].score || 1;
+  const body = rows.map((r, n) => {
+    const its = items.filter(i => i.theme === r.theme);
+    const accts = Object.keys(r.contrib).sort((a, b) => r.contrib[b] - r.contrib[a]);
+    const open = state.open.has(r.theme);
+    const byType = {}; its.forEach(i => byType[i.type] = (byType[i.type] || 0) + 1);
+    const desc = (DATA.themes[r.theme] || {}).description || "";
+    let html = `<tr class="row" data-k="${esc(r.theme)}"><td class="num">${n + 1}</td>
+      <td><b>${esc(r.theme)}</b>${r.loud ? ` <span class="flag" title="One account gives most of this score">${Math.round(100 * r.topShare)}% from ${esc(r.topAccount)}</span>` : ""}<div class="chips" style="margin-top:4px">${accts.map(stageChip).join("")}</div></td>
+      <td><div class="score"><span class="num">${Math.round(100 * r.score / best)}</span><div class="track"><div class="fill" style="width:${100 * r.score / best}%"></div></div></div></td>
+      <td class="num">${r.accounts}</td><td class="num">${money(r.arr)}</td><td class="num">${money(r.pipeline)}</td><td class="num">${r.mentions}</td><td class="num">${esc(r.last)}</td></tr>`;
+    if (open) {
+      const sorted = its.slice().sort((a, b) => (b.date > a.date) - (b.date < a.date));
+      html += `<tr class="detail"><td></td><td colspan="7">${desc ? `<p>${esc(desc)}</p>` : ""}
+        <p class="muted">${Object.entries(byType).map(([t, c]) => `${c} ${esc(DATA.types[t]).toLowerCase()}`).join(", ")}</p>
+        ${sorted.map(quoteHTML).join("")}
+        <button data-copy="${encodeURIComponent(evidenceMD(r.theme, sorted))}">Copy evidence as Markdown</button></td></tr>`;
+    }
+    return html;
+  }).join("");
+  return `<div class="card"><table><thead><tr><th>#</th><th>Theme</th><th>Score</th><th class="num">Accounts</th><th class="num">ARR</th><th class="num">Pipeline</th><th class="num">Mentions</th><th class="num">Last</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function spark(trend) {
+  if (!trend || !trend.length) return "";
+  const col = v => v < 0 ? "var(--bad)" : v > 0 ? "var(--ok)" : "var(--muted)";
+  return `<span class="spark" title="${trend.map(t => t[0] + ": " + t[1]).join("\n")}">${trend.map(([, v]) => `<i style="height:${4 + Math.abs(v) * 7}px;background:${col(v)}"></i>`).join("")}</span>`;
+}
+function viewAccounts(items) {
+  const A = DATA.views.accounts;
+  const names = Object.keys(A).filter(a => state.stage.has(A[a].stage) && (!state.account || a === state.account));
+  const body = names.sort((a, b) => (DATA.account_values[b] || 0) - (DATA.account_values[a] || 0)).map(a => {
+    const v = A[a], its = items.filter(i => i.account === a);
+    const themes = {}; its.filter(i => DATA.ranked_types.includes(i.type)).forEach(i => themes[i.theme] = (themes[i.theme] || 0) + i.severity);
+    const top = Object.entries(themes).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]);
+    const renew = v.renewal ? `${esc(v.renewal)}${v.renewal_in_days != null && v.renewal_in_days >= 0 ? ` <span class="${v.renewal_in_days <= DATA.risk_window_days ? "warn" : "muted"}">(${v.renewal_in_days} days)</span>` : ""}` : "";
+    const sent = v.sentiment == null ? "" : `<span class="${v.sentiment < 0 ? "bad" : v.sentiment > 0 ? "ok" : "muted"}">${v.sentiment > 0 ? "+" : ""}${v.sentiment}</span> ${spark(v.sentiment_trend)}`;
+    let html = `<tr class="row" data-k="${esc(a)}"><td>${stageChip(a)}<div class="muted" style="font-size:12px">${esc(v.owner || "")}</div></td>
+      <td>${v.tier ?? ""}</td><td class="num">${money(v.arr || v.potential_arr)}</td><td>${renew}</td><td>${sent}</td>
+      <td class="num">${its.length}</td><td class="num">${esc(v.last_contact)}</td><td>${top.map(esc).join("<br>")}</td></tr>`;
+    if (state.open.has(a)) {
+      const g = {}; its.forEach(i => (g[i.type] ??= []).push(i));
+      html += `<tr class="detail"><td colspan="8">${Object.keys(DATA.types).filter(t => g[t]).map(t => `<h4>${esc(DATA.types[t])}</h4>${g[t].map(quoteHTML).join("")}`).join("") || '<span class="muted">No items.</span>'}</td></tr>`;
+    }
+    return html;
+  }).join("");
+  return `<div class="card"><table><thead><tr><th>Account</th><th>Tier</th><th class="num">ARR or potential</th><th>Renewal</th><th>Sentiment</th><th class="num">Items</th><th class="num">Last contact</th><th>Top themes</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function itemById(id) { return DATA.items.find(i => i.id === id); }
+function viewPromises() {
+  const ps = DATA.views.promises.filter(p => (!state.account || p.account === state.account));
+  if (!ps.length) return `<div class="empty">No promises found.</div>`;
+  const rank = {overdue: 0, open: 1, kept: 2};
+  const body = ps.sort((a, b) => rank[a.state] - rank[b.state] || (a.due || "9").localeCompare(b.due || "9")).map(p => {
+    const notes = [p.slipped ? `slipped from ${esc(p.first_due)}` : "", p.after_renewal ? "due after renewal" : "", p.times > 1 ? `said ${p.times} times` : ""].filter(Boolean);
+    let h = `<tr class="row" data-k="${esc(p.id)}"><td>${stageChip(p.account)}</td><td>${esc(p.summary)}${p.latest ? `<div class="muted">Latest: ${esc(p.latest)}</div>` : ""}</td><td>${esc(p.speaker)}</td><td class="num">${esc(p.date)}</td><td class="num">${esc(p.due || "no date")}</td>
+      <td><span class="${p.state === "overdue" ? "bad" : p.state === "kept" ? "ok" : "warn"}">${p.state}</span>${notes.map(n => `<br><span class="flag">${n}</span>`).join("")}</td></tr>`;
+    if (state.open.has(p.id)) h += `<tr class="detail"><td colspan="6">${p.ids.map(id => quoteHTML(itemById(id))).join("")}</td></tr>`;
+    return h;
+  }).join("");
+  return `<div class="card"><table><thead><tr><th>Account</th><th>Promise</th><th>Said by</th><th class="num">Said on</th><th class="num">Due</th><th>State</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function viewPOCs(items) {
+  const pocs = Object.entries(DATA.accounts).filter(([a, r]) => r.stage === "poc" && (!state.account || a === state.account));
+  if (!pocs.length) return `<div class="empty">No accounts in the poc stage.</div>`;
+  return pocs.map(([a, r]) => {
+    const crit = DATA.views.poc[a] || [];
+    const blocks = items.filter(i => i.account === a && (i.type === "blocker" || i.type === "objection"));
+    const comps = items.filter(i => i.account === a && i.type === "competitor");
+    const st = s => s === "met" ? '<span class="ok">met</span>' : s === "failed" ? '<span class="bad">failed</span>' : '<span class="warn">open</span>';
+    return `<details class="card" open><summary>${esc(a)} <span class="muted">· ${money(r.potential_arr)} potential · last contact ${esc(DATA.views.accounts[a].last_contact)}</span></summary><div class="pad">
+      <h4>Success criteria</h4>${crit.length ? `<table>${crit.map(c => `<tr><td>${st(c.status)}</td><td>${esc(c.summary)}<div class="muted" style="font-size:12px">${esc(c.speaker)}, ${esc(c.date)}${c.due ? ", due " + esc(c.due) : ""}${c.times > 1 ? `, stated ${c.times} times` : ""}</div></td></tr>`).join("")}</table>` : '<p class="muted">None stated in the documents read.</p>'}
+      ${blocks.length ? `<h4>Blockers and objections</h4>${blocks.map(quoteHTML).join("")}` : ""}
+      ${comps.length ? `<h4>Competitors in play</h4>${comps.map(quoteHTML).join("")}` : ""}</div></details>`;
+  }).join("");
+}
+
+function viewCompetitors() {
+  const cs = DATA.views.competitors;
+  if (!cs.length) return `<div class="empty">No competitor mentions.</div>`;
+  const body = cs.map(c => {
+    let h = `<tr class="row" data-k="c:${esc(c.competitor)}"><td><b>${esc(c.competitor)}</b></td><td><div class="chips">${c.accounts.map(stageChip).join("")}</div></td>
+      <td class="num">${money(c.arr)}</td><td class="num">${money(c.pipeline)}</td><td>${c.lost_to.length ? `<span class="bad">${c.lost_to.map(esc).join(", ")}</span>` : ""}</td></tr>`;
+    if (state.open.has("c:" + c.competitor)) h += `<tr class="detail"><td colspan="5">${c.items.map(id => quoteHTML(itemById(id))).join("")}</td></tr>`;
+    return h;
+  }).join("");
+  return `<div class="card"><table><thead><tr><th>Competitor</th><th>Accounts</th><th class="num">Customer ARR</th><th class="num">Pipeline</th><th>Lost to them</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function viewLost(items) {
+  const g = DATA.views.lost_gaps;
+  const rows = g.map(r => {
+    let h = `<tr class="row" data-k="g:${esc(r.theme)}"><td><b>${esc(r.theme)}</b></td><td><div class="chips">${r.lost_accounts.map(stageChip).join("")}</div></td><td class="num">${money(r.lost_money)}</td>
+      <td>${r.won_accounts.length ? `<div class="chips">${r.won_accounts.map(stageChip).join("")}</div>` : '<span class="muted">none</span>'}</td></tr>`;
+    if (state.open.has("g:" + r.theme)) h += `<tr class="detail"><td colspan="4">${items.filter(i => i.theme === r.theme).map(quoteHTML).join("")}</td></tr>`;
+    return h;
+  }).join("");
+  const bl = DATA.views.blockers.filter(b => !state.account || b.account === state.account);
+  return `<div class="card"><table><thead><tr><th>Gap</th><th>Raised by lost or churned</th><th class="num">Money lost</th><th>Also raised by customers</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No lost or churned accounts raised a gap.</td></tr>'}</tbody></table></div>
+    <p class="muted">A gap raised in a lost deal is not proof it lost the deal. Customers who stayed while raising it show how much it really costs.</p>
+    <details class="card"><summary>Every deal blocker (${bl.length})</summary><div class="pad">${bl.map(b => quoteHTML(itemById(b.id))).join("") || '<p class="muted">None.</p>'}</div></details>`;
+}
+
+function viewRisk() {
+  const r = DATA.views.at_risk;
+  if (!r.length) return `<div class="empty">No customer renewing within ${DATA.risk_window_days} days shows churn signals or negative sentiment.</div>`;
+  return `<div class="card"><table><thead><tr><th>Account</th><th class="num">ARR</th><th>Renewal</th><th>Sentiment</th><th class="num">Churn signals</th><th>Drivers</th></tr></thead><tbody>${r.map(x => `<tr><td>${stageChip(x.account)}</td><td class="num">${money(x.arr)}</td><td>${esc(x.renewal)} <span class="warn">(${x.renewal_in_days} days)</span></td><td>${x.sentiment ?? ""}</td><td class="num">${x.churn_signals}</td><td>${x.drivers.map(esc).join("<br>")}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted">Customers renewing within ${DATA.risk_window_days} days that show a churn signal or below-zero sentiment. Total ARR: <b>${money(r.reduce((s, x) => s + x.arr, 0))}</b>.</p>`;
+}
+
+function viewCoverage() {
+  const c = DATA.coverage;
+  const byKind = {}; DATA.docs.forEach(d => byKind[d.kind] = (byKind[d.kind] || 0) + 1);
+  return `<div class="card pad"><p><b>${c.read}</b> of ${c.docs} documents read. ${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")}.</p>
+    <p><b>${DATA.items.length}</b> items passed the quote check. <b>${c.refused.length}</b> were refused.</p></div>
+    ${c.refused.length ? `<details class="card"><summary>Refused by the quote check (${c.refused.length})</summary><div class="pad"><table>${c.refused.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.why)}</td><td class="muted">${esc(r.quote || "")}</td></tr>`).join("")}</table></div></details>` : ""}
+    ${c.unassigned.length ? `<details class="card"><summary>No account matched (${c.unassigned.length})</summary><div class="pad">${c.unassigned.map(esc).join("<br>")}</div></details>` : ""}
+    ${c.unread.length ? `<details class="card"><summary>Not read yet (${c.unread.length})</summary><div class="pad">${c.unread.map(esc).join("<br>")}</div></details>` : ""}
+    ${c.new_theme_names.length ? `<details class="card"><summary>Theme names not yet on the list (${c.new_theme_names.length})</summary><div class="pad">${c.new_theme_names.map(esc).join("<br>")}</div></details>` : ""}
+    <details class="card"><summary>Documents (${DATA.docs.length})</summary><div class="pad"><table>${DATA.docs.map(d => `<tr><td class="num">${esc(d.date)}</td><td>${esc(d.kind)}</td><td>${esc(d.account || "unassigned")}</td><td>${esc(d.title)}</td><td class="muted">${esc(d.path)}</td></tr>`).join("")}</table></div></details>`;
+}
+
+function renderKPIs() {
+  const v = DATA.views, risk = v.at_risk.reduce((s, x) => s + x.arr, 0);
+  const pipe = Object.values(DATA.accounts).filter(r => r.stage === "poc" || r.stage === "prospect").reduce((s, r) => s + (r.potential_arr || 0), 0);
+  const overdue = v.promises.filter(p => p.state === "overdue").length, open = v.promises.filter(p => p.state === "open").length;
+  $("#kpis").innerHTML = [
+    [Object.keys(DATA.accounts).length, "accounts"], [DATA.items.length, "checked items"],
+    [money(risk) || "$0", "ARR at risk"], [money(pipe) || "$0", "pipeline in POCs and prospects"],
+    [`${open + overdue}`, `open promises${overdue ? `, ${overdue} overdue` : ""}`]].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+function renderSliders() {
+  const S = [["revenue", "Revenue", 0, 5, 0.5], ["tier", "Tier", 0, 5, 0.5], ["half_life_days", "Half-life in days (0 = never fades)", 0, 365, 15],
+             ["severity", "Severity", 0, 5, 0.5], ["depth", "Repeats from one account", 0, 1, 0.05], ["relayed", "Points your team relayed", 0, 1, 0.05]];
+  const st = DATA.stages.map(s => [s, `Stage: ${s}`, 0, 2, 0.05]);
+  $("#sliders").innerHTML = S.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-${k}">${W[k]}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W[k]}" data-k="${k}"></label>`).join("")
+    + st.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-s-${k}">${W.stage[k] ?? 1}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W.stage[k] ?? 1}" data-s="${k}"></label>`).join("");
+  $("#sliders").querySelectorAll("input").forEach(inp => inp.oninput = () => {
+    const v = parseFloat(inp.value);
+    if (inp.dataset.k) { W[inp.dataset.k] = v; $("#v-" + inp.dataset.k).textContent = v; }
+    else { W.stage[inp.dataset.s] = v; $("#v-s-" + inp.dataset.s).textContent = v; }
+    renderView();
+  });
+}
+
+function renderView() {
+  const items = filtered();
+  const f = {Themes: viewThemes, Accounts: viewAccounts, Promises: viewPromises, POCs: viewPOCs, Competitors: viewCompetitors,
+             "Lost deals": viewLost, Risk: viewRisk, Coverage: viewCoverage}[state.tab];
+  $("#view").innerHTML = f(items);
+  toggleRows($("#view"));
+}
+function render() { renderTabs(); renderFilters(); renderView(); }
+
+if (typeof document !== "undefined" && DATA) {
+  $("#title").textContent = (DATA.product || "Customer") + " voice";
+  $("#meta").textContent = `as of ${DATA.today} · ${DATA.coverage.read} of ${DATA.coverage.docs} documents`;
+  if (localStorage.getItem("pmvoice-dark") === "1") document.documentElement.classList.add("dark");
+  $("#dark").onclick = () => { const d = document.documentElement.classList.toggle("dark"); localStorage.setItem("pmvoice-dark", d ? "1" : "0"); };
+  $("#reset").onclick = () => { W = JSON.parse(JSON.stringify(cfgW)); renderSliders(); renderView(); };
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (TABS.includes(h)) state.tab = h;
+  renderKPIs(); renderSliders(); render();
+}
+</script>
+</body>
+</html>

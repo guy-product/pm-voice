@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1131-d635df",
+  "doc_hash": "d635df5ae6dfa898",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "question",
+      "theme": "Alert time zone display",
+      "summary": "Asks whether alert timestamps can be shown in the Europe/Lisbon time zone",
+      "quote": "Can alert timestamps be shown in Europe/Lisbon?",
+      "speaker": "tomas.weber@kesto.example",
+      "severity": 1,
+      "area": "Alerts"
+    }
+  ]
+}

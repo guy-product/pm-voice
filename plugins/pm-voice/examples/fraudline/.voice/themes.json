@@ -1,0 +1,103 @@
+{
+  "themes": {
+    "Reason codes on alerts": {
+      "description": "Plain-language reasons behind each alert's score, in the product and the case export, that an examiner can read"
+    },
+    "Bulk alert actions": {
+      "description": "Close or assign many alerts at once with one reason"
+    },
+    "False positive alert volume": {
+      "description": "Too many alerts that turn out fine; analysts fall behind"
+    },
+    "Real-time integration": {
+      "description": "Send transactions to the platform as they happen (API, webhook or stream) instead of a nightly file"
+    },
+    "Regulator filing export": {
+      "description": "File SARs and STRs straight from a case in the regulator's format (FinCEN XML, goAML)"
+    },
+    "Self-serve rule tuning": {
+      "description": "Change rule thresholds per segment without a ticket to the vendor"
+    },
+    "Group alerts by customer": {
+      "description": "One queue entry per customer instead of one per alert"
+    },
+    "Local time zone for alerts": {
+      "description": "Show alert times in the analyst's time zone, not UTC"
+    },
+    "Core banking sync reliability": {
+      "description": "The nightly core sync fails every few weeks"
+    },
+    "Sync failure alerting": {
+      "description": "Tell the customer when the core sync fails"
+    },
+    "Per-alert pricing model": {
+      "description": "Per-alert pricing swings with seasonal volume; customers want a flat fee with bands"
+    },
+    "Detection quality": {
+      "description": "The models catch fraud the customer's own rules miss"
+    },
+    "Copilot case summaries": {
+      "description": "Investigators value the copilot's case narratives"
+    },
+    "Suppress known-good recurring merchants": {
+      "description": "Mute alerts on recurring merchants the customer knows are fine"
+    },
+    "Customer activity in alert": {
+      "description": "Show the customer's recent activity inside the alert"
+    },
+    "Case view": {
+      "description": "The case view"
+    },
+    "Onboarding training": {
+      "description": "Onboarding and training"
+    },
+    "Remittance corridor screening": {
+      "description": "Risk screening by remittance corridor"
+    },
+    "Corridor scoring": {
+      "description": "Corridor risk scoring"
+    },
+    "Price for small institutions": {
+      "description": "Price level for small institutions"
+    }
+  },
+  "map": {
+    "Bulk close alerts": "Bulk alert actions",
+    "Bulk assign alerts": "Bulk alert actions",
+    "Manual alert explanations for examiners": "Reason codes on alerts",
+    "False positives on refunds": "False positive alert volume",
+    "New account false positives": "False positive alert volume",
+    "Alert review backlog": "False positive alert volume",
+    "Rule misfires": "False positive alert volume",
+    "Fewer false positives": "False positive alert volume",
+    "False positive reduction": "False positive alert volume",
+    "Real-time core banking integration": "Real-time integration",
+    "Real-time alert intake": "Real-time integration",
+    "Real-time transaction ingestion": "Real-time integration",
+    "SAR export in regulator format": "Regulator filing export",
+    "SAR filing export": "Regulator filing export",
+    "SAR export": "Regulator filing export",
+    "goAML export": "Regulator filing export",
+    "Direct goAML filing": "Regulator filing export",
+    "goAML STR export": "Regulator filing export",
+    "Manual STR filing work": "Regulator filing export",
+    "Direct SAR filing": "Regulator filing export",
+    "Self-serve threshold tuning": "Self-serve rule tuning",
+    "Self-serve rule threshold tuning": "Self-serve rule tuning",
+    "Self-serve rule thresholds": "Self-serve rule tuning",
+    "Duplicate alerts per customer": "Group alerts by customer",
+    "Local timezone for timestamps": "Local time zone for alerts",
+    "Local time zone display": "Local time zone for alerts",
+    "Alert times in local time zone": "Local time zone for alerts",
+    "Alert timezone display": "Local time zone for alerts",
+    "Alert time zone display": "Local time zone for alerts",
+    "Core sync failures": "Core banking sync reliability",
+    "Core sync reliability": "Core banking sync reliability",
+    "Sync failure notifications": "Sync failure alerting",
+    "Sync failure notification": "Sync failure alerting",
+    "Sync failure alerts": "Sync failure alerting",
+    "Flat annual pricing with volume bands": "Per-alert pricing model",
+    "POC detection quality": "Detection quality",
+    "Velocity rule detection": "Detection quality"
+  }
+}

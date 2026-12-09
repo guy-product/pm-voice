@@ -1,0 +1,34 @@
+{
+  "doc_id": "2026-07-22-lumora-feature-review-b01f6c",
+  "doc_hash": "b01f6cf3059b6b8e",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "Case view",
+      "summary": "Values the new case view as a big improvement",
+      "quote": "The new case view is a big improvement, thank you.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 1,
+      "area": "Cases"
+    },
+    {
+      "type": "pain",
+      "theme": "Bulk close alerts",
+      "summary": "A single misfiring rule leaves a few hundred alerts to clear by hand",
+      "quote": "A single misfiring rule and we have a few hundred alerts to clear by hand.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Alerts"
+    },
+    {
+      "type": "request",
+      "theme": "Bulk close alerts",
+      "summary": "Asks for a way to close alerts in bulk",
+      "quote": "Some way to close alerts in bulk would make a huge difference.",
+      "speaker": "Zoe Adeyemi",
+      "severity": 2,
+      "area": "Alerts"
+    }
+  ]
+}

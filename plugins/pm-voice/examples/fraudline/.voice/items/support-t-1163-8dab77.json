@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1163-8dab77",
+  "doc_hash": "8dab77135be2fafa",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Reason codes on alerts",
+      "summary": "The case export PDF shows the risk score but not what drove it, and the explanation is needed for the exam binder",
+      "quote": "Case export PDF has the risk score but no explanation of what drove it.",
+      "speaker": "ben.ruiz@vellmore.example",
+      "severity": 3,
+      "area": "Case export"
+    }
+  ]
+}

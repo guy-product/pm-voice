@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1149-152f8d",
+  "doc_hash": "152f8d913f7f748d",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Bulk close alerts",
+      "summary": "Needs to select many alerts and close them with one reason",
+      "quote": "Need to select many alerts and close them with one reason.",
+      "speaker": "gail.morrow@brantis.example",
+      "severity": 2,
+      "area": "Alerts"
+    }
+  ]
+}

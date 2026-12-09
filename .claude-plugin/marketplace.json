@@ -1,0 +1,14 @@
+{
+  "name": "pm-voice",
+  "description": "pm-voice: customer and POC voice from calls, emails, Slack and tickets, ranked by the accounts behind it, every quote checked against the source.",
+  "owner": {
+    "name": "guyproductmanagement-lab"
+  },
+  "plugins": [
+    {
+      "name": "pm-voice",
+      "source": "./plugins/pm-voice",
+      "description": "Ranked pain points, requests, deal blockers, promises, competitors and revenue at risk from customer calls, emails, Slack and tickets. Weighted by account and recency; every quote checked."
+    }
+  ]
+}

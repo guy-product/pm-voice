@@ -1,0 +1,75 @@
+{
+  "doc_id": "2026-11-10-orvana-poc-kickoff-e7bed2",
+  "doc_hash": "e7bed2ca961f56c7",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "poc_criterion",
+      "theme": "Fewer false positives",
+      "summary": "Cut false positives on loan disbursement alerts by at least 30% against the current vendor",
+      "quote": "cut false positives on our loan disbursement alerts by at least thirty percent compared to our current vendor",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Alerts",
+      "status": "open"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Reason codes on alerts",
+      "summary": "Every alert must carry reasons an examiner can read",
+      "quote": "every alert needs reasons an examiner can read",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Alerts",
+      "status": "open"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Real-time core banking integration",
+      "summary": "Must plug into their core banking system without a nightly batch",
+      "quote": "it has to plug into our core banking system without a nightly batch",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Integrations",
+      "status": "open"
+    },
+    {
+      "type": "blocker",
+      "theme": "Real-time core banking integration",
+      "summary": "The current nightly CSV sync will not work because disbursement fraud happens in minutes",
+      "quote": "A nightly batch will not work for us.",
+      "speaker": "Sami Haddad",
+      "severity": 3,
+      "area": "Integrations"
+    },
+    {
+      "type": "pain",
+      "theme": "Real-time core banking integration",
+      "summary": "An alert that lands the next morning arrives after disbursement fraud money is already gone",
+      "quote": "If the alert lands the next morning the money is gone.",
+      "speaker": "Sami Haddad",
+      "severity": 3,
+      "area": "Integrations"
+    },
+    {
+      "type": "competitor",
+      "theme": "Reason codes on alerts",
+      "summary": "Also evaluating Sentrix, whose demo showed reason codes on every alert, which they set as the bar",
+      "quote": "We are also looking at Sentrix.",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Alerts",
+      "competitor": "Sentrix"
+    },
+    {
+      "type": "promise",
+      "theme": "Reason codes on alerts",
+      "summary": "Committed that Orvana will see reason codes on their alerts before the POC ends in December",
+      "quote": "I can commit that you will see them on your alerts before the POC ends in December.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Alerts",
+      "due": "2026-12-31"
+    }
+  ]
+}

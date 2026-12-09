@@ -1,0 +1,43 @@
+{
+  "doc_id": "2026-09-02-vellmore-weekly-1f2455",
+  "doc_hash": "1f245540d214a278",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "praise",
+      "theme": "Velocity rule detection",
+      "summary": "The new velocity rule caught two mule accounts last week that the old setup missed",
+      "quote": "We caught two mule accounts last week that the old setup missed.",
+      "speaker": "Ben Ruiz",
+      "severity": 1,
+      "area": "Rules"
+    },
+    {
+      "type": "pain",
+      "theme": "False positive alert volume",
+      "summary": "False positives are still heavy; most of the morning goes to clearing alerts that are obviously fine",
+      "quote": "Most of the morning goes to clearing alerts that are obviously fine.",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Alerts"
+    },
+    {
+      "type": "request",
+      "theme": "Customer activity in alert",
+      "summary": "Wants the customer's last ninety days of activity shown inside the alert so analysts need not open the core system",
+      "quote": "if the alert showed the customer's last ninety days of activity right in the alert",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Alerts"
+    },
+    {
+      "type": "workaround",
+      "theme": "Customer activity in alert",
+      "summary": "On every alert the analyst opens two systems side by side, which doubles the time",
+      "quote": "Every alert, the analyst opens two systems side by side. It doubles the time.",
+      "speaker": "Ben Ruiz",
+      "severity": 2,
+      "area": "Alerts"
+    }
+  ]
+}

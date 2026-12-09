@@ -1,0 +1,31 @@
+{
+  "doc_id": "2026-11-21-vellmore-exam-prep-526370",
+  "doc_hash": "5263708c32cb96e2",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "blocker",
+      "theme": "Reason codes on alerts",
+      "summary": "The February exam includes a model risk management review that needs a written explanation for each sampled alert, so reason codes are needed before then",
+      "quote": "If the platform cannot produce reason codes by then, we will have to document every sampled alert by hand",
+      "speaker": "Marta Okafor",
+      "severity": 3
+    },
+    {
+      "type": "pain",
+      "theme": "Manual alert explanations for examiners",
+      "summary": "Without reason codes the team would have to document every sampled alert by hand and has no time to do it",
+      "quote": "we will have to document every sampled alert by hand, which my team does not have time for",
+      "speaker": "Marta Okafor",
+      "severity": 3
+    },
+    {
+      "type": "question",
+      "theme": "Reason codes on alerts",
+      "summary": "Asks for an answer by end of month on whether reason codes will be available before February 1",
+      "quote": "Can you tell me by end of month whether reason codes will be available before February 1?",
+      "speaker": "Marta Okafor",
+      "severity": 3
+    }
+  ]
+}
