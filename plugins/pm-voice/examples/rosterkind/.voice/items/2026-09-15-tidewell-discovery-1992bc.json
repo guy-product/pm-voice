@@ -1,0 +1,43 @@
+{
+  "doc_id": "2026-09-15-tidewell-discovery-1992bc",
+  "doc_hash": "1992bc62e9a15354",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Payroll integration",
+      "summary": "Manual work of getting hours into payroll is the biggest cost across their eleven garden centres",
+      "quote": "Our biggest cost is the manual work of getting hours into payroll.",
+      "speaker": "Felix Moreau",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "blocker",
+      "theme": "Payroll integration",
+      "summary": "Any tool they buy must send approved hours straight to payroll, a hard requirement; today only PDF and CSV export exists",
+      "quote": "Any tool we buy has to send approved hours straight to payroll. That is a hard requirement, not a nice to have.",
+      "speaker": "Felix Moreau",
+      "severity": 3,
+      "area": "Payroll"
+    },
+    {
+      "type": "request",
+      "theme": "Staff app languages",
+      "summary": "Needs the staff app in Polish and Portuguese",
+      "quote": "We also need the staff app in Polish and Portuguese",
+      "speaker": "Felix Moreau",
+      "severity": 2,
+      "area": "Staff app"
+    },
+    {
+      "type": "objection",
+      "theme": "Per-employee pricing",
+      "summary": "Per-employee pricing would be hard for them because staff numbers are very seasonal",
+      "quote": "Per-employee pricing would also be hard for us. Our staff numbers are very seasonal.",
+      "speaker": "Felix Moreau",
+      "severity": 2,
+      "area": "Pricing"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1088-4dac82",
+  "doc_hash": "4dac825629e6e9ed",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "bug",
+      "theme": "Time clock import failures",
+      "summary": "The nightly time clock import appears to have failed, leaving no hours since last night",
+      "quote": "The nightly time clock import seems to have failed.",
+      "speaker": "gail.morrow@willowbrook.example",
+      "severity": 2,
+      "area": "Time clock import"
+    },
+    {
+      "type": "bug",
+      "theme": "Import failure notifications",
+      "summary": "No notification was sent when the time clock import failed",
+      "quote": "No notification was sent.",
+      "speaker": "gail.morrow@willowbrook.example",
+      "severity": 2,
+      "area": "Time clock import"
+    }
+  ]
+}

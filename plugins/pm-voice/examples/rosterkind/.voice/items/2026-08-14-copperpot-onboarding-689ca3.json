@@ -1,0 +1,45 @@
+{
+  "doc_id": "2026-08-14-copperpot-onboarding-689ca3",
+  "doc_hash": "689ca3130590a1d4",
+  "sentiment": 1,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Payroll export",
+      "summary": "Needs approved hours sent straight to their payroll system; it was part of why they chose the product",
+      "quote": "We need to send approved hours straight to our payroll system.",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "promise",
+      "theme": "Payroll export",
+      "summary": "AE committed to delivering the payroll export in Q1",
+      "quote": "We have the payroll export on the roadmap and you will have it in Q1.",
+      "speaker": "Rafi",
+      "severity": 2,
+      "area": "Payroll",
+      "due": "2027-03-31",
+      "status": "open"
+    },
+    {
+      "type": "praise",
+      "theme": "Smooth onboarding and training",
+      "summary": "Onboarding was smooth and managers liked the training sessions",
+      "quote": "The managers liked the training sessions",
+      "speaker": "Priya Natarajan",
+      "severity": 1,
+      "area": "Onboarding"
+    },
+    {
+      "type": "praise",
+      "theme": "Staff app saves time",
+      "summary": "The staff app is already saving time",
+      "quote": "the staff app is already saving time",
+      "speaker": "Priya Natarajan",
+      "severity": 1,
+      "area": "Staff app"
+    }
+  ]
+}

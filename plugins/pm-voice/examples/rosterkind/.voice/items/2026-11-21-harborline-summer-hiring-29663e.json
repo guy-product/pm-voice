@@ -1,0 +1,34 @@
+{
+  "doc_id": "2026-11-21-harborline-summer-hiring-29663e",
+  "doc_hash": "29663e28b28e0ee8",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "blocker",
+      "theme": "Automatic schedule generation",
+      "summary": "Needs schedules built automatically from availability for every cafe before summer hiring of about 400 seasonal staff starts on February 1",
+      "quote": "We will need the schedule to build itself from availability for every cafe.",
+      "speaker": "Marta Okafor",
+      "severity": 3,
+      "area": "Scheduling"
+    },
+    {
+      "type": "pain",
+      "theme": "Automatic schedule generation",
+      "summary": "Without automatic scheduling, managers would have to build every summer schedule by hand and lack the time to do so",
+      "quote": "my managers will have to build every summer schedule by hand, which they do not have time for",
+      "speaker": "Marta Okafor",
+      "severity": 3,
+      "area": "Scheduling"
+    },
+    {
+      "type": "question",
+      "theme": "Automatic schedule generation",
+      "summary": "Asks for an answer by end of month on whether automatic scheduling will ship before February 1",
+      "quote": "Can you tell me by end of month whether automatic scheduling will be available before February 1?",
+      "speaker": "Marta Okafor",
+      "severity": 3,
+      "area": "Scheduling"
+    }
+  ]
+}

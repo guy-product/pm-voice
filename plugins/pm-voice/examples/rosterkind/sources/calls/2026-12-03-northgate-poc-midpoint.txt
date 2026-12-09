@@ -1,0 +1,13 @@
+Title: Northgate Hotels pilot midpoint review
+Date: 2026-12-03
+Attendees: Rafi (Rosterkind AE), Yuval (Rosterkind SE), Noa (Rosterkind PM), Hannah Cole (Northgate), Sami Haddad (Northgate)
+
+Yuval: Halfway numbers: managers in the pilot hotels spend thirty-eight percent less time on scheduling than with your current tool.
+Hannah Cole: That is better than I expected. Credit where it is due.
+Hannah Cole: Where is automatic scheduling? Rafi said we would have it before the end of the pilot.
+Noa: It is in development. Realistically mid-January.
+Hannah Cole: That is after our decision date. Clockwell already does it. I will have to explain to my committee why we would pick the tool without it.
+Sami Haddad: The live time clock connection is still the bigger issue for me. We cannot roll out on a nightly file.
+Sami Haddad: If you had a webhook our time clocks could post each clock-in to, that would be enough for phase one.
+Noa: A webhook is a smaller lift than the full integration. Let me check what it would take.
+Hannah Cole: Please get back to us by next week.

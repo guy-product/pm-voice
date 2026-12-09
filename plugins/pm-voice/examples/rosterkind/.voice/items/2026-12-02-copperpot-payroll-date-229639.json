@@ -1,0 +1,25 @@
+{
+  "doc_id": "2026-12-02-copperpot-payroll-date-229639",
+  "doc_hash": "2296390ea6f981ed",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "question",
+      "theme": "Payroll export",
+      "summary": "Asks for the payroll export date; told their finance director it would be automated in Q1 based on what Rafi said in August",
+      "quote": "Any update on the payroll export date?",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "workaround",
+      "theme": "Payroll export",
+      "summary": "They retype timesheets by hand today, and their finance director has asked about the time it takes",
+      "quote": "the time we spend retyping timesheets",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Payroll"
+    }
+  ]
+}

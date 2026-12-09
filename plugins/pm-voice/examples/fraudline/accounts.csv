@@ -1,9 +1,0 @@
-account,stage,tier,arr,potential_arr,renewal,domains,slack_channels,aliases,owner
-Vellmore Bank,customer,1,420000,,2027-02-15,vellmore.example,,Vellmore,Dana (CSM)
-Quillfield Pay,customer,2,180000,,2027-06-01,quillfield.example,,Quillfield,Dana (CSM)
-Brantis Credit Union,customer,3,60000,,2026-12-31,brantis.example,ext-brantis,Brantis;BCU,Omer (CSM)
-Lumora Neobank,customer,2,210000,,2027-04-10,lumora.example,ext-lumora,Lumora,Omer (CSM)
-Orvana Lending,poc,1,,300000,,orvana.example,,Orvana,Rafi (AE)
-Kesto Payments,poc,2,,150000,,kesto.example,ext-kesto,Kesto,Rafi (AE)
-Tarnwick Remit,lost,2,,120000,,tarnwick.example,,Tarnwick,Rafi (AE)
-Dellbrook Card,churned,2,140000,,2026-10-01,dellbrook.example,,Dellbrook,Dana (CSM)

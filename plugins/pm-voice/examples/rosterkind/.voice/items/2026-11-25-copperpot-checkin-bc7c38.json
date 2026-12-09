@@ -1,0 +1,87 @@
+{
+  "doc_id": "2026-11-25-copperpot-checkin-bc7c38",
+  "doc_hash": "bc7c38dd1cb48f70",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "question",
+      "theme": "Direct payroll export",
+      "summary": "Asks whether the direct payroll export promised in August for Q1 is still planned",
+      "quote": "We were told in August that a direct export to our payroll system would be ready in Q1. Is that still the plan?",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "promise",
+      "theme": "Direct payroll export",
+      "summary": "CSM will confirm the payroll export date with product",
+      "quote": "I will confirm the date with product",
+      "speaker": "Dana",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "workaround",
+      "theme": "Direct payroll export",
+      "summary": "The team retypes every timesheet into payroll by hand",
+      "quote": "Today my team retypes every timesheet into payroll by hand.",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "pain",
+      "theme": "Direct payroll export",
+      "summary": "Manual payroll entry takes about forty minutes per store across sixty stores",
+      "quote": "It takes about forty minutes per store and we run payroll for sixty stores.",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "pain",
+      "theme": "Shift swap volume",
+      "summary": "Swap requests rose after the new airport stores opened, mostly simple swaps within the same team",
+      "quote": "Most of the new requests are simple swaps between people on the same team.",
+      "speaker": "Leo Brandt",
+      "severity": 1,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "request",
+      "theme": "Self-serve overtime rules",
+      "summary": "Wants to set their own overtime rules per store",
+      "quote": "We would love to set our own overtime rules per store instead of opening a ticket every time.",
+      "speaker": "Leo Brandt",
+      "severity": 2,
+      "area": "Overtime rules"
+    },
+    {
+      "type": "workaround",
+      "theme": "Self-serve overtime rules",
+      "summary": "Opens a support ticket every time overtime rules need changing",
+      "quote": "instead of opening a ticket every time",
+      "speaker": "Leo Brandt",
+      "severity": 2,
+      "area": "Overtime rules"
+    },
+    {
+      "type": "bug",
+      "theme": "Store local time zones",
+      "summary": "Shift times show in the head office time zone, so the airport night crew arrives an hour early",
+      "quote": "the shift times show in the head office time zone, so the airport night crew keeps turning up an hour early",
+      "speaker": "Leo Brandt",
+      "severity": 2,
+      "area": "Schedule"
+    },
+    {
+      "type": "request",
+      "theme": "Multi-store view",
+      "summary": "Wants all stores in one view, since area managers cover five or six stores each",
+      "quote": "can we see all stores in one view?",
+      "speaker": "Priya Natarajan",
+      "severity": 2
+    }
+  ]
+}

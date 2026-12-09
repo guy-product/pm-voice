@@ -1,0 +1,5 @@
+[
+  {"id": "C01WILLOW", "name": "ext-willowbrook", "purpose": {"value": "Shared channel with Willowbrook Pharmacies"}},
+  {"id": "C01SALT", "name": "ext-saltmarsh", "purpose": {"value": "Shared channel with Saltmarsh Fitness"}},
+  {"id": "C01BRAMBLE", "name": "ext-bramble", "purpose": {"value": "Shared channel with Bramble Bookshops pilot"}}
+]

@@ -1,0 +1,15 @@
+{
+  "title": "Bramble Bookshops pilot review",
+  "date": "2026-11-20",
+  "attendees": ["Rafi (Rosterkind AE)", "Yuval (Rosterkind SE)", "Tomas Weber (Bramble, Head of Stores)", "Ines Duarte (Bramble, Finance)"],
+  "transcript": [
+    {"speaker": "Rafi", "start": "00:00:02", "text": "How has the first month of the pilot gone from your side?"},
+    {"speaker": "Tomas Weber", "start": "00:00:07", "text": "The staff app is good. Our booksellers picked it up in a day without any training."},
+    {"speaker": "Tomas Weber", "start": "00:00:18", "text": "The time clock is the pain. Hours come over in a nightly file, so every timesheet is a day behind."},
+    {"speaker": "Tomas Weber", "start": "00:00:29", "text": "We need a live connection to the time clocks before we can roll out to every shop."},
+    {"speaker": "Ines Duarte", "start": "00:00:40", "text": "On cost, per-employee pricing is a problem for us. Our staff doubles in November and December, so the bill would swing wildly."},
+    {"speaker": "Ines Duarte", "start": "00:00:52", "text": "A flat fee per shop with a staff band would be much easier to get approved."},
+    {"speaker": "Tomas Weber", "start": "00:01:01", "text": "And small thing, but our Dublin shops see shift times in London time."},
+    {"speaker": "Tomas Weber", "start": "00:01:12", "text": "Also, building the Christmas schedule by hand is brutal. We need the schedule to fill itself from availability."}
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "type": "message",
+    "user": "U04TOMAS",
+    "text": "Sharing our pilot scorecard ahead of the decision. Staff app: pass. Automatic scheduling: open. Time clock: fail until there is a live option.",
+    "ts": "1795766400.000001"
+  },
+  {
+    "type": "message",
+    "user": "U01RAFI",
+    "text": "Thanks Tomas. Yuval is putting together an option for a webhook.",
+    "ts": "1795767000.000002"
+  },
+  {
+    "type": "message",
+    "user": "U04TOMAS",
+    "text": "A webhook would be enough for phase one. Nightly files are a dealbreaker for the full rollout.",
+    "ts": "1795767600.000003"
+  }
+]

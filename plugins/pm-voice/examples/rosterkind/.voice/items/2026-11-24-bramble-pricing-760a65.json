@@ -1,0 +1,25 @@
+{
+  "doc_id": "2026-11-24-bramble-pricing-760a65",
+  "doc_hash": "760a6537d71c5000",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "objection",
+      "theme": "Per-employee pricing model",
+      "summary": "Cannot approve per-employee pricing because November and December staff numbers are double the rest of the year",
+      "quote": "we cannot approve per-employee pricing",
+      "speaker": "Ines Duarte",
+      "severity": 3,
+      "area": "Pricing"
+    },
+    {
+      "type": "request",
+      "theme": "Per-employee pricing model",
+      "summary": "Asks for a proposal with a flat fee per shop and staff bands before the budget committee meets on December 15",
+      "quote": "Could you send a proposal with a flat fee per shop and staff bands?",
+      "speaker": "Ines Duarte",
+      "severity": 3,
+      "area": "Pricing"
+    }
+  ]
+}

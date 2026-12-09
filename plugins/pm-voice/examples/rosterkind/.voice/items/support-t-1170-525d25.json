@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1170-525d25",
+  "doc_hash": "525d250cdcf7ba73",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "bug",
+      "theme": "Time clock import failures",
+      "summary": "The time clock import failed on Monday and was not noticed until Tuesday afternoon",
+      "quote": "Import failed Monday, noticed Tuesday afternoon.",
+      "speaker": "gail.morrow@willowbrook.example",
+      "severity": 2,
+      "area": "Time clock import"
+    },
+    {
+      "type": "request",
+      "theme": "Import failure alerts",
+      "summary": "Wants an alert when the time clock import fails so a failure is not missed for a day",
+      "quote": "Please add failure alerts.",
+      "speaker": "gail.morrow@willowbrook.example",
+      "severity": 2,
+      "area": "Time clock import"
+    }
+  ]
+}

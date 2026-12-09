@@ -16,7 +16,7 @@ Pick the section from the ask:
 | No workspace yet, "set up", "add a source" | A. Setup |
 | "Change my weights", "stop weighing by revenue" | A, steps 5 to 8 |
 | "Update", "pull new calls", "I added files", first run after setup | B. Collect, C. Read, D. Themes, E. Build |
-| "What are the top pains", "what did Orvana say", "what did we promise" | F. Answer from the data |
+| "What are the top pains", "what did Northgate say", "what did we promise" | F. Answer from the data |
 | "That item is wrong", "merge these themes" | G. Review |
 
 Try it on the example: `voice.py init <folder> --example`, then run B to E on that folder.
@@ -92,7 +92,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
 The theme list keeps names stable between runs, so the same need is counted as one theme every time.
 
 1. Run `voice.py themes`. It shows the themes on the list and the new names readers proposed.
-2. Place every new name: `voice.py review merge "<new>" "<theme on the list>"` when it is the same need, or `voice.py review add "<new>" "<one-line description>"` when it is a new need. Merge only names for the same underlying need; two needs that share a word stay apart ("Bulk close alerts" and "Bulk assign alerts" are one theme, "Bulk close alerts" and "Alert volume" are not). A theme can sit apart from all others; a weak match is worse than a small theme.
+2. Place every new name: `voice.py review merge "<new>" "<theme on the list>"` when it is the same need, or `voice.py review add "<new>" "<one-line description>"` when it is a new need. Merge only names for the same underlying need; two needs that share a word stay apart ("Bulk edit shifts" and "Bulk reassign shifts" are one theme, "Bulk edit shifts" and "Too many swap requests" are not). A theme can sit apart from all others; a weak match is worse than a small theme.
 3. Run `voice.py themes` again until it shows no new names.
 
 ## E. Build

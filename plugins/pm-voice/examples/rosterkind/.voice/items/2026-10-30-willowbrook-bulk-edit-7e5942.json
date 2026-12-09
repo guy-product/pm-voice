@@ -1,0 +1,25 @@
+{
+  "doc_id": "2026-10-30-willowbrook-bulk-edit-7e5942",
+  "doc_hash": "7e5942e63796e0b5",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Bulk edit shifts",
+      "summary": "Needs to edit many shifts at once and asks for a delivery date",
+      "quote": "We need to edit shifts in bulk.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Shifts"
+    },
+    {
+      "type": "pain",
+      "theme": "Bulk edit shifts",
+      "summary": "Managers changed 312 shifts one at a time after Sunday opening hours moved",
+      "quote": "Yesterday my managers changed 312 shifts one at a time after we moved Sunday opening hours.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Shifts"
+    }
+  ]
+}

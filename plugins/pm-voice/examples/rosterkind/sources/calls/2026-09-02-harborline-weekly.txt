@@ -1,0 +1,12 @@
+Title: Harborline Cafes weekly sync
+Date: 2026-09-02
+Attendees: Dana (Rosterkind CSM), Ben Ruiz (Harborline)
+
+Dana: Quick one this week. How is the new no-show alert treating you?
+Ben Ruiz: The no-show alert helped. We covered two empty opening shifts last week that we would have missed before.
+Dana: Great to hear.
+Ben Ruiz: Swap requests are still heavy though. Most of my Monday goes to approving swaps that are obviously fine.
+Ben Ruiz: One thing that would help a lot is seeing each person's availability right on the schedule screen, so we do not have to open their profile in another tab.
+Dana: So availability shown inside the schedule view.
+Ben Ruiz: Yes. Every time we fill a shift, the manager opens two screens side by side. It doubles the time.
+Dana: I will pass it to product.

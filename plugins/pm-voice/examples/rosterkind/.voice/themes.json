@@ -1,0 +1,102 @@
+{
+  "themes": {
+    "Automatic scheduling": {
+      "description": "Build the schedule from staff availability and let the manager fix the gaps"
+    },
+    "Bulk edit shifts": {
+      "description": "Change, move or reassign many shifts at once"
+    },
+    "Payroll export": {
+      "description": "Send approved hours straight to the payroll system"
+    },
+    "Live time clock connection": {
+      "description": "Clock-ins reach the schedule as they happen, not in a nightly file"
+    },
+    "Too many swap approvals": {
+      "description": "Managers approve routine shift swaps one by one"
+    },
+    "Trusted-staff swaps without approval": {
+      "description": "Let trusted staff swap with each other without a manager"
+    },
+    "Self-serve approval and overtime rules": {
+      "description": "Set swap approval and overtime rules without a ticket"
+    },
+    "Time clock import reliability": {
+      "description": "The nightly time clock import fails every few weeks"
+    },
+    "Import failure alerts": {
+      "description": "Tell the customer when the time clock import fails"
+    },
+    "Staff app": {
+      "description": "Staff like the mobile app; managers text less"
+    },
+    "All locations in one view": {
+      "description": "One schedule view across every location a manager covers"
+    },
+    "Local time zones": {
+      "description": "Show shift times in each location's own time zone"
+    },
+    "Per-employee pricing": {
+      "description": "Per-employee pricing swings with seasonal staff; customers want a flat fee with bands"
+    },
+    "Less time spent scheduling": {
+      "description": "Managers spend less time building schedules"
+    },
+    "Availability on schedule screen": {
+      "description": "See each person's availability on the schedule itself"
+    },
+    "Onboarding and training": {
+      "description": "Onboarding and training"
+    },
+    "Price for small businesses": {
+      "description": "Price level for small businesses"
+    },
+    "New schedule view": {
+      "description": "The new schedule view"
+    },
+    "No-show alert": {
+      "description": "Alerts when someone misses a shift"
+    },
+    "Staff app languages": {
+      "description": "The staff app in more languages"
+    },
+    "Holiday planner": {
+      "description": "The holiday planner"
+    }
+  },
+  "map": {
+    "Automatic scheduling from availability": "Automatic scheduling",
+    "Automatic schedule generation": "Automatic scheduling",
+    "Bulk shift editing": "Bulk edit shifts",
+    "Bulk reassign shifts": "Bulk edit shifts",
+    "Payroll integration": "Payroll export",
+    "Direct payroll export": "Payroll export",
+    "Lost deal to Clockwell": "Payroll export",
+    "Live time clock sync": "Live time clock connection",
+    "Live time clock data": "Live time clock connection",
+    "Swap request approval load": "Too many swap approvals",
+    "Swap approval workload": "Too many swap approvals",
+    "Routine shift swap approval": "Too many swap approvals",
+    "Shift swap volume": "Too many swap approvals",
+    "Shift swaps by new trainers": "Too many swap approvals",
+    "Self-serve overtime rules": "Self-serve approval and overtime rules",
+    "Custom swap approval rules": "Self-serve approval and overtime rules",
+    "Time clock import failures": "Time clock import reliability",
+    "Import failure notifications": "Import failure alerts",
+    "Staff mobile app": "Staff app",
+    "Staff app saves time": "Staff app",
+    "Multi-location schedule view": "All locations in one view",
+    "Cross-location schedule view": "All locations in one view",
+    "Multi-store view": "All locations in one view",
+    "Local time zone per location": "Local time zones",
+    "Location time zones": "Local time zones",
+    "Store local time zones": "Local time zones",
+    "Shift time zones": "Local time zones",
+    "Per-location time zones": "Local time zones",
+    "Seasonal staff pricing": "Per-employee pricing",
+    "Per-employee pricing model": "Per-employee pricing",
+    "Scheduling time reduction": "Less time spent scheduling",
+    "Scheduling time saved": "Less time spent scheduling",
+    "Smooth onboarding and training": "Onboarding and training"
+  }
+}

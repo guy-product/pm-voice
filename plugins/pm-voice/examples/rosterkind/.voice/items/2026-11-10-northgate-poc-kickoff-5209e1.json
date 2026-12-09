@@ -1,0 +1,75 @@
+{
+  "doc_id": "2026-11-10-northgate-poc-kickoff-5209e1",
+  "doc_hash": "5209e12087b03a95",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "poc_criterion",
+      "theme": "Scheduling time reduction",
+      "summary": "Pilot must cut manager scheduling time by at least 30% against their current tool",
+      "quote": "cut the time managers spend on scheduling by at least thirty percent compared to our current tool",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Scheduling",
+      "status": "open"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Pilot must show the schedule building itself from staff availability",
+      "quote": "the schedule has to build itself from staff availability",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Scheduling",
+      "status": "open"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Live time clock sync",
+      "summary": "Pilot must get hours to their time clock system without a nightly upload",
+      "quote": "hours have to reach our time clock system without a nightly upload",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Time clock import",
+      "status": "open"
+    },
+    {
+      "type": "blocker",
+      "theme": "Live time clock sync",
+      "summary": "The current nightly time clock file does not work for them because front desk staff clock in and out all day",
+      "quote": "A nightly file will not work for us.",
+      "speaker": "Sami Haddad",
+      "severity": 3,
+      "area": "Time clock import"
+    },
+    {
+      "type": "pain",
+      "theme": "Live time clock sync",
+      "summary": "With hours landing the next morning, managers cannot see who is actually on shift",
+      "quote": "If the hours land the next morning, managers cannot see who is actually on shift.",
+      "speaker": "Sami Haddad",
+      "severity": 2,
+      "area": "Time clock import"
+    },
+    {
+      "type": "competitor",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Evaluating Clockwell, whose demo built a full week's schedule in one click, which they set as the bar",
+      "quote": "We are also looking at Clockwell. Their demo built a full week's schedule in one click.",
+      "speaker": "Hannah Cole",
+      "severity": 3,
+      "area": "Scheduling",
+      "competitor": "Clockwell"
+    },
+    {
+      "type": "promise",
+      "theme": "Automatic scheduling from availability",
+      "summary": "AE commits that automatic scheduling will be shown working on their hotels before the pilot ends in December",
+      "quote": "I can commit that you will see it working on your hotels before the pilot ends in December.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Scheduling",
+      "due": "2026-12-31"
+    }
+  ]
+}

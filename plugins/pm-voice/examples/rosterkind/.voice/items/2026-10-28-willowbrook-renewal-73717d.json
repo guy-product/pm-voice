@@ -1,0 +1,89 @@
+{
+  "doc_id": "2026-10-28-willowbrook-renewal-73717d",
+  "doc_hash": "73717dbfdebdb468",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Swap approval workload",
+      "summary": "Two area managers spend most of Monday approving swap requests one by one",
+      "quote": "they spend most of Monday approving swap requests one by one",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "request",
+      "theme": "Bulk edit shifts",
+      "summary": "Needs to select fifty shifts and change them in one go instead of editing each one",
+      "quote": "I need to be able to select fifty shifts and change them in one go.",
+      "speaker": "Gail Morrow",
+      "severity": 3,
+      "area": "Shifts"
+    },
+    {
+      "type": "pain",
+      "theme": "Bulk edit shifts",
+      "summary": "Editing shifts one at a time is a heavy daily cost",
+      "quote": "Editing each one is killing us.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Shifts"
+    },
+    {
+      "type": "churn_risk",
+      "theme": "Bulk edit shifts",
+      "summary": "Has asked for bulk editing four times and doubts anyone is listening",
+      "quote": "I have asked for it four times now. I am starting to wonder if anyone is listening.",
+      "speaker": "Gail Morrow",
+      "severity": 3,
+      "area": "Shifts"
+    },
+    {
+      "type": "blocker",
+      "theme": "Bulk edit shifts",
+      "summary": "Will look at other options if bulk editing is not there by the year-end renewal",
+      "quote": "If bulk editing is not there by renewal, I will have to look at other options.",
+      "speaker": "Gail Morrow",
+      "severity": 3,
+      "area": "Shifts"
+    },
+    {
+      "type": "pain",
+      "theme": "Payroll integration",
+      "summary": "As a small business they cannot afford someone retyping timesheets into payroll",
+      "quote": "we cannot afford someone retyping timesheets into payroll",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Payroll"
+    },
+    {
+      "type": "bug",
+      "theme": "Time clock import failures",
+      "summary": "The time clock import breaks every couple of weeks and fails silently until timesheets come up empty",
+      "quote": "And the time clock import breaks every couple of weeks. When it fails nobody tells us until the timesheets come up empty.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Time clock import"
+    },
+    {
+      "type": "promise",
+      "theme": "Time clock import failures",
+      "summary": "CSM commits to opening a ticket on the time clock import failures the same day",
+      "quote": "Let me open a ticket today.",
+      "speaker": "Omer",
+      "severity": 2,
+      "area": "Time clock import",
+      "due": "2026-10-28"
+    },
+    {
+      "type": "objection",
+      "theme": "Price for small businesses",
+      "summary": "Price matters for a business their size, raised alongside the renewal",
+      "quote": "Price matters for a business our size.",
+      "speaker": "Gail Morrow",
+      "severity": 2,
+      "area": "Pricing"
+    }
+  ]
+}

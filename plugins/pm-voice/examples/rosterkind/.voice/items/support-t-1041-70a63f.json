@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1041-70a63f",
+  "doc_hash": "70a63f367879b03b",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Swap request approval load",
+      "summary": "Swap requests tripled after the airport stores opened, 400+ in a week, almost all routine",
+      "quote": "400+ requests this week, almost all routine.",
+      "speaker": "leo.brandt@copperpot.example",
+      "severity": 2,
+      "area": "Shift swaps"
+    }
+  ]
+}

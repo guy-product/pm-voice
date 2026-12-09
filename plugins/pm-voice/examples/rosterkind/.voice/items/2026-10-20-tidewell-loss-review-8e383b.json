@@ -1,0 +1,53 @@
+{
+  "doc_id": "2026-10-20-tidewell-loss-review-8e383b",
+  "doc_hash": "8e383b29e18ca24b",
+  "sentiment": -2,
+  "items": [
+    {
+      "type": "competitor",
+      "theme": "Lost deal to Clockwell",
+      "summary": "Tidewell signed with Clockwell instead",
+      "quote": "Tidewell signed with Clockwell last week.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "competitor": "Clockwell"
+    },
+    {
+      "type": "blocker",
+      "theme": "Payroll integration",
+      "summary": "The deciding reason for the loss: Clockwell sends hours straight to payroll and Rosterkind does not",
+      "quote": "Clockwell sends hours straight to payroll, you do not, and that decided it.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Payroll"
+    },
+    {
+      "type": "competitor",
+      "theme": "Payroll integration",
+      "summary": "Clockwell held up as the bar for sending hours directly to payroll",
+      "quote": "Clockwell sends hours straight to payroll, you do not, and that decided it.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "competitor": "Clockwell",
+      "area": "Payroll"
+    },
+    {
+      "type": "objection",
+      "theme": "Per-employee pricing",
+      "summary": "Per-employee pricing scared the customer's finance team",
+      "quote": "our per-employee pricing scared their finance team",
+      "speaker": "Rafi",
+      "severity": 2,
+      "area": "Pricing"
+    },
+    {
+      "type": "praise",
+      "theme": "Holiday planner",
+      "summary": "The holiday planner demo landed well and was seen as better than what Clockwell showed",
+      "quote": "The holiday planner demo landed well.",
+      "speaker": "Rafi",
+      "severity": 1,
+      "area": "Holiday planner"
+    }
+  ]
+}

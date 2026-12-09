@@ -166,7 +166,7 @@ def cmd_init(args) -> None:
         die(f"{root / CONFIG} exists; pass --force to overwrite")
     root.mkdir(parents=True, exist_ok=True)
     if args.example:
-        src = PLUGIN / "examples" / "fraudline"
+        src = PLUGIN / "examples" / "rosterkind"
         shipped = {"items", "themes.json", "review.json"}
         for p in src.rglob("*"):
             rel = p.relative_to(src).parts
@@ -176,7 +176,7 @@ def cmd_init(args) -> None:
                 dst = root / p.relative_to(src)
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, dst)
-        out(f"Example workspace (Fraudline, a made-up company) copied to {root}, with Claude's reading of it")
+        out(f"Example workspace (Rosterkind, a made-up staff scheduling app) copied to {root}, with Claude's reading of it")
         out(f"Next: voice.py --ws {root} ingest, then voice.py --ws {root} build")
         return
     (root / "sources").mkdir(exist_ok=True)

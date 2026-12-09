@@ -1,0 +1,9 @@
+account,stage,tier,arr,potential_arr,renewal,domains,slack_channels,aliases,owner
+Harborline Cafes,customer,1,420000,,2027-02-15,harborline.example,,Harborline,Dana (CSM)
+Copperpot Bakeries,customer,2,180000,,2027-06-01,copperpot.example,,Copperpot,Dana (CSM)
+Willowbrook Pharmacies,customer,3,60000,,2026-12-31,willowbrook.example,ext-willowbrook,Willowbrook,Omer (CSM)
+Saltmarsh Fitness,customer,2,210000,,2027-04-10,saltmarsh.example,ext-saltmarsh,Saltmarsh,Omer (CSM)
+Northgate Hotels,poc,1,,300000,,northgate.example,,Northgate,Rafi (AE)
+Bramble Bookshops,poc,2,,150000,,bramble.example,ext-bramble,Bramble,Rafi (AE)
+Tidewell Garden Centres,lost,2,,120000,,tidewell.example,,Tidewell,Rafi (AE)
+Emberline Cinemas,churned,2,140000,,2026-10-01,emberline.example,,Emberline,Dana (CSM)

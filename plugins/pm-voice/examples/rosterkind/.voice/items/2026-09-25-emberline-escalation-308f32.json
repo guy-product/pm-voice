@@ -1,0 +1,42 @@
+{
+  "doc_id": "2026-09-25-emberline-escalation-308f32",
+  "doc_hash": "308f32a1c1c5fcf4",
+  "sentiment": -2,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Trusted-staff swaps without approval",
+      "summary": "Managers must approve every swap request although nine out of ten are routine",
+      "quote": "Nine out of ten swap requests are routine and they still have to approve every one.",
+      "speaker": "Ruth Kessler",
+      "severity": 2,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "pain",
+      "theme": "Trusted-staff swaps without approval",
+      "summary": "Swap requests wait over a week and staff give up and do not turn up",
+      "quote": "We have swap requests waiting over a week. Staff are giving up and just not turning up.",
+      "speaker": "Ruth Kessler",
+      "severity": 3,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "request",
+      "theme": "Trusted-staff swaps without approval",
+      "summary": "Asked in June for trusted staff to swap shifts without approval; the ticket is not scheduled yet",
+      "quote": "We asked in June for a way to let trusted staff swap without approval.",
+      "speaker": "Ruth Kessler",
+      "severity": 3,
+      "area": "Shift swaps"
+    },
+    {
+      "type": "churn_risk",
+      "theme": "Trusted-staff swaps without approval",
+      "summary": "Unsure they will renew after hearing the trusted-staff swap request is not scheduled",
+      "quote": "Then I am not sure we renew.",
+      "speaker": "Ruth Kessler",
+      "severity": 3
+    }
+  ]
+}

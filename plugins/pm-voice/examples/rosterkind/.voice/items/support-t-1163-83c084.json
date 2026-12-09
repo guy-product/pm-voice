@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1163-83c084",
+  "doc_hash": "83c084073829c13d",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Building next week's schedule for 20 cafes took a whole Monday again",
+      "quote": "Building next week's schedule for 20 cafes took my whole Monday again.",
+      "speaker": "ben.ruiz@harborline.example",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Automatic scheduling from availability",
+      "summary": "Asks for shifts to be filled automatically from staff availability",
+      "quote": "Can it fill shifts from availability?",
+      "speaker": "ben.ruiz@harborline.example",
+      "severity": 2,
+      "area": "Scheduling"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1120-738ba5",
+  "doc_hash": "738ba5086ec43258",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Local time zone per location",
+      "summary": "Shift times show head office time, so trainers in Amsterdam misread them",
+      "quote": "Shift times show head office time. Trainers in Amsterdam misread them.",
+      "speaker": "zoe.adeyemi@saltmarsh.example",
+      "severity": 2,
+      "area": "Scheduling"
+    },
+    {
+      "type": "request",
+      "theme": "Local time zone per location",
+      "summary": "Wants shifts shown in local time or a time zone set per gym",
+      "quote": "Please show local time or let us set a time zone per gym.",
+      "speaker": "zoe.adeyemi@saltmarsh.example",
+      "severity": 2,
+      "area": "Scheduling"
+    }
+  ]
+}

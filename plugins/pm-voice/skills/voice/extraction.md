@@ -12,18 +12,18 @@ Write `<out>` as JSON:
 
 ```json
 {
-  "doc_id": "2026-11-18-vellmore-qbr-c95b62",
+  "doc_id": "2026-11-18-harborline-qbr-68a61b",
   "doc_hash": "<the hash from the batch>",
   "sentiment": -1,
   "items": [
     {
       "type": "request",
-      "theme": "Reason codes on alerts",
-      "summary": "Needs the top three reasons behind each alert's score, in plain language, in the case export",
-      "quote": "Top three reasons in plain language, and it has to be in the case export",
+      "theme": "Automatic scheduling",
+      "summary": "Needs shifts filled from staff availability, with the manager fixing the gaps, before summer hiring",
+      "quote": "Fill the shifts from availability and let the manager fix the gaps",
       "speaker": "Marta Okafor",
       "severity": 3,
-      "area": "Alerts"
+      "area": "Scheduling"
     }
   ]
 }
@@ -37,7 +37,7 @@ Write `<out>` as JSON:
 | Field | Rule |
 | --- | --- |
 | `type` | One of the types below |
-| `theme` | A short name for the underlying need, 2 to 6 words, the same name every time the same need comes up: "Bulk close alerts", not "Gail wants bulk close". Name the need, not the solution the customer guessed at, unless the solution is the ask |
+| `theme` | A short name for the underlying need, 2 to 6 words, the same name every time the same need comes up: "Bulk edit shifts", not "Gail wants bulk editing". Name the need, not the solution the customer guessed at, unless the solution is the ask |
 | `summary` | One sentence in your words: what they need or said, with the number or detail that matters. No invented facts |
 | `quote` | Copied character for character from ONE numbered line. At least 3 words, at most about 40. No `...`, no joining two lines, no fixing grammar. Shorter is fine: pick the words that carry the point |
 | `speaker` | The name exactly as the line shows it |
@@ -66,7 +66,7 @@ Write `<out>` as JSON:
 | `poc_criterion` | A success criterion for a trial or POC, agreed or stated. Status from this document | either side |
 
 - One line can give several items: a pain and a request from the same sentence are two items with the same quote when both are real
-- A point your team repeats on the customer's behalf ("Felix told me goAML decided it") is still extracted: the script marks it relayed and weighs it less. Prefer the customer's own line when the document has both
+- A point your team repeats on the customer's behalf ("Felix told me payroll decided it") is still extracted: the script marks it relayed and weighs it less. Prefer the customer's own line when the document has both
 - Your team's opinions, sales pitch and recaps are not customer voice. Skip them, except promises and POC criteria
 - An internal note (a loss review, a CRM note) about a lost deal: extract the reasons as `blocker`, `objection` or `competitor`
 

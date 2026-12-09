@@ -1,0 +1,64 @@
+{
+  "doc_id": "ext-bramble-2026-11-27-472c76",
+  "doc_hash": "472c76f2f12cf457",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "poc_criterion",
+      "theme": "Staff app",
+      "summary": "Pilot scorecard marks the staff app as passed",
+      "quote": "Staff app: pass.",
+      "speaker": "Tomas Weber",
+      "severity": 1,
+      "status": "met",
+      "area": "Staff app"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Automatic schedule generation",
+      "summary": "Pilot scorecard leaves automatic scheduling open ahead of the decision",
+      "quote": "Automatic scheduling: open.",
+      "speaker": "Tomas Weber",
+      "severity": 2,
+      "status": "open",
+      "area": "Scheduling"
+    },
+    {
+      "type": "poc_criterion",
+      "theme": "Live time clock data",
+      "summary": "Pilot scorecard fails the time clock until a live option exists",
+      "quote": "Time clock: fail until there is a live option.",
+      "speaker": "Tomas Weber",
+      "severity": 3,
+      "status": "failed",
+      "area": "Time clock"
+    },
+    {
+      "type": "promise",
+      "theme": "Live time clock data",
+      "summary": "Rosterkind is putting together a webhook option for the time clock",
+      "quote": "Yuval is putting together an option for a webhook.",
+      "speaker": "Rafi (Rosterkind AE)",
+      "severity": 2,
+      "area": "Time clock"
+    },
+    {
+      "type": "request",
+      "theme": "Live time clock data",
+      "summary": "A webhook would meet the need for phase one",
+      "quote": "A webhook would be enough for phase one.",
+      "speaker": "Tomas Weber",
+      "severity": 2,
+      "area": "Time clock"
+    },
+    {
+      "type": "blocker",
+      "theme": "Live time clock data",
+      "summary": "Nightly time clock files rule out the full rollout",
+      "quote": "Nightly files are a dealbreaker for the full rollout.",
+      "speaker": "Tomas Weber",
+      "severity": 3,
+      "area": "Time clock"
+    }
+  ]
+}

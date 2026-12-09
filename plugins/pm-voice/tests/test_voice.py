@@ -55,16 +55,16 @@ class TestReaders(Workspace):
     def test_every_document_finds_its_account(self):
         self.assertNotIn("unassigned:", self.ingest)
         how = {d["path"]: d for d in map(json.loads, (self.ws / ".voice" / "docs.jsonl").read_text(encoding="utf-8").splitlines())}
-        self.assertEqual(how["sources/slack/ext-brantis/2026-11-03.json"]["account_how"], "slack channel")
-        self.assertEqual(how["sources/email/2026-11-24-kesto-pricing.eml"]["account_how"], "email domain")
+        self.assertEqual(how["sources/slack/ext-willowbrook/2026-11-03.json"]["account_how"], "slack channel")
+        self.assertEqual(how["sources/email/2026-11-24-bramble-pricing.eml"]["account_how"], "email domain")
         self.assertEqual(how["sources/tickets/support.csv#T-1041"]["account_how"], "column")
 
     def test_example_needs_no_new_reading(self):
         self.assertIn("Left for Claude to read: 0 of 35", self.ingest)
 
     def test_vtt_speakers(self):
-        txt = next((self.ws / ".voice" / "docs").glob("2026-11-18-vellmore-qbr-*.txt")).read_text(encoding="utf-8")
-        self.assertIn("Marta Okafor (customer): Exactly. Top three reasons", txt)
+        txt = next((self.ws / ".voice" / "docs").glob("2026-11-18-harborline-qbr-*.txt")).read_text(encoding="utf-8")
+        self.assertIn("Marta Okafor (customer): Exactly. Fill the shifts from availability", txt)
         self.assertIn("Dana (your team):", txt)
 
     def test_email_drops_signature_quote_lines(self):
@@ -142,7 +142,7 @@ class TestQuoteCheck(unittest.TestCase):
 
 class TestVerify(Workspace):
     def setUp(self):
-        self.path = self.items_file("2026-11-18-vellmore-qbr-")
+        self.path = self.items_file("2026-11-18-harborline-qbr-")
         self.saved = self.path.read_text(encoding="utf-8")
 
     def tearDown(self):
@@ -164,21 +164,21 @@ class TestVerify(Workspace):
         self.assertEqual(bad[0]["why"], "quote not found in the source")
 
     def test_wrong_speaker_is_refused(self):
-        bad = self.add({"type": "request", "theme": "X", "quote": "Group by customer and let me close the group", "speaker": "Marta Okafor"})
+        bad = self.add({"type": "request", "theme": "X", "quote": "One view for all my cafes and let me move people", "speaker": "Marta Okafor"})
         self.assertIn("said by Ben Ruiz", bad[0]["why"])
 
     def test_customer_cannot_make_a_promise(self):
-        bad = self.add({"type": "promise", "theme": "X", "quote": "Group by customer and let me close the group", "speaker": "Ben Ruiz"})
+        bad = self.add({"type": "promise", "theme": "X", "quote": "One view for all my cafes and let me move people", "speaker": "Ben Ruiz"})
         self.assertEqual(bad[0]["why"], "a promise must be said by your team")
 
     def test_unknown_type_and_account_refused(self):
-        self.assertIn("unknown type", self.add({"type": "idea", "theme": "X", "quote": "Group by customer and let me"})[0]["why"])
-        self.assertIn("not in the accounts file", self.add({"type": "request", "theme": "X", "quote": "Group by customer and let me", "account": "Nobody Inc"})[0]["why"])
+        self.assertIn("unknown type", self.add({"type": "idea", "theme": "X", "quote": "One view for all my cafes"})[0]["why"])
+        self.assertIn("not in the accounts file", self.add({"type": "request", "theme": "X", "quote": "One view for all my cafes", "account": "Nobody Inc"})[0]["why"])
 
     def test_rep_saying_a_customer_point_is_relayed(self):
-        self.add({"type": "request", "theme": "Reason codes on alerts", "quote": "So you need reason codes per alert", "speaker": "Noa"})
+        self.add({"type": "request", "theme": "Automatic scheduling", "quote": "So you need the schedule to build itself", "speaker": "Noa"})
         good, _, _ = voice.verify(voice.WS(self.ws))
-        it = [i for i in good if i["quote"] == "So you need reason codes per alert"][0]
+        it = [i for i in good if i["quote"] == "So you need the schedule to build itself"][0]
         self.assertTrue(it["relayed"])
         self.assertEqual(it["side"], "your team")
 
@@ -306,33 +306,33 @@ class TestReportMatchesPython(Workspace):
 
 class TestViews(Workspace):
     def test_top_theme(self):
-        self.assertEqual(self.data["ranked"][0]["theme"], "Reason codes on alerts")
+        self.assertEqual(self.data["ranked"][0]["theme"], "Automatic scheduling")
 
     def test_revenue_at_risk(self):
         risk = {r["account"] for r in self.data["views"]["at_risk"]}
-        self.assertIn("Brantis Credit Union", risk)
-        self.assertNotIn("Orvana Lending", risk)
+        self.assertIn("Willowbrook Pharmacies", risk)
+        self.assertNotIn("Northgate Hotels", risk)
 
     def test_promise_slip_found(self):
-        p = [p for p in self.data["views"]["promises"] if p["account"] == "Orvana Lending" and p["theme"] == "Reason codes on alerts"][0]
+        p = [p for p in self.data["views"]["promises"] if p["account"] == "Northgate Hotels" and p["theme"] == "Automatic scheduling"][0]
         self.assertTrue(p["slipped"])
         self.assertGreater(p["times"], 1)
 
     def test_lost_to_competitor(self):
         c = self.data["views"]["competitors"][0]
-        self.assertEqual(c["competitor"], "Sentrix")
-        self.assertIn("Dellbrook Card", c["lost_to"])
+        self.assertEqual(c["competitor"], "Clockwell")
+        self.assertIn("Emberline Cinemas", c["lost_to"])
 
     def test_lost_deal_gap_shows_customers_who_stayed(self):
         g = {r["theme"]: r for r in self.data["views"]["lost_gaps"]}
-        self.assertIn("Tarnwick Remit", g["Regulator filing export"]["lost_accounts"])
-        self.assertIn("Quillfield Pay", g["Regulator filing export"]["won_accounts"])
+        self.assertIn("Tidewell Garden Centres", g["Payroll export"]["lost_accounts"])
+        self.assertIn("Copperpot Bakeries", g["Payroll export"]["won_accounts"])
 
     def test_report_is_one_file_with_data(self):
         html = (self.ws / "report.html").read_text(encoding="utf-8")
         self.assertNotIn("/*__DATA__*/null", html)
         self.assertNotIn("<script src", html)
-        self.assertIn("Fraudline", html)
+        self.assertIn("Rosterkind", html)
 
 
 class TestReview(Workspace):
@@ -340,11 +340,11 @@ class TestReview(Workspace):
         ws = str(self.ws)
         item = self.data["items"][0]["id"]
         run("--ws", ws, "review", "reject", item, "wrong")
-        run("--ws", ws, "review", "merge", "Sync failure alerting", "Core banking sync reliability")
+        run("--ws", ws, "review", "merge", "Import failure alerts", "Time clock import reliability")
         run("--ws", ws, "build")
         data = json.loads((self.ws / ".voice" / "data.json").read_text(encoding="utf-8"))
         self.assertNotIn(item, {i["id"] for i in data["items"]})
-        self.assertNotIn("Sync failure alerting", {i["theme"] for i in data["items"]})
+        self.assertNotIn("Import failure alerts", {i["theme"] for i in data["items"]})
         run("--ws", ws, "review", "unreject", item)
 
 
