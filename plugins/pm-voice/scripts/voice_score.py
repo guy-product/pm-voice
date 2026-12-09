@@ -43,6 +43,29 @@ DEFAULT_WEIGHTS = {
 }
 
 
+FACTORS = ["revenue", "tier", "stage", "recency", "severity", "channel"]
+
+
+def apply_weigh_on(w: dict, weigh_on: list | None) -> dict:
+    """Turn off every factor the user chose not to weigh on. None means all are on."""
+    if weigh_on is None:
+        return w
+    on = set(weigh_on)
+    if "revenue" not in on:
+        w["revenue"] = 0
+    if "tier" not in on:
+        w["tier"] = 0
+    if "stage" not in on:
+        w["stage"] = {k: 1.0 for k in w["stage"]}
+    if "recency" not in on:
+        w["half_life_days"] = 0
+    if "severity" not in on:
+        w["severity"] = 0
+    if "channel" not in on:
+        w["source"] = {k: 1.0 for k in w["source"]}
+    return w
+
+
 def merged_weights(cfg_weights: dict | None) -> dict:
     w = {k: (dict(v) if isinstance(v, dict) else v) for k, v in DEFAULT_WEIGHTS.items()}
     for k, v in (cfg_weights or {}).items():

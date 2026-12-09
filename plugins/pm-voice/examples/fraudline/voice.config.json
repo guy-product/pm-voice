@@ -29,6 +29,14 @@
       "kind": "ticket"
     }
   ],
+  "weigh_on": [
+    "revenue",
+    "tier",
+    "stage",
+    "recency",
+    "severity",
+    "channel"
+  ],
   "weights": {
     "revenue": 3,
     "tier": 2,

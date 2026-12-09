@@ -7,7 +7,17 @@
   },
   "accounts_file": "accounts.csv",
   "sources": [
-    {"path": "sources"}
+    {
+      "path": "sources"
+    }
+  ],
+  "weigh_on": [
+    "revenue",
+    "tier",
+    "stage",
+    "recency",
+    "severity",
+    "channel"
   ],
   "weights": {
     "revenue": 3,
@@ -16,8 +26,20 @@
     "severity": 3,
     "depth": 0.3,
     "relayed": 0.5,
-    "stage": {"customer": 1.0, "poc": 0.9, "prospect": 0.6, "churned": 0.4, "lost": 0.5},
-    "source": {"call": 1.0, "email": 1.0, "slack": 0.8, "ticket": 0.7, "note": 0.6}
+    "stage": {
+      "customer": 1.0,
+      "poc": 0.9,
+      "prospect": 0.6,
+      "churned": 0.4,
+      "lost": 0.5
+    },
+    "source": {
+      "call": 1.0,
+      "email": 1.0,
+      "slack": 0.8,
+      "ticket": 0.7,
+      "note": 0.6
+    }
   },
   "risk_window_days": 120,
   "report": "report.html"

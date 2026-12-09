@@ -31,8 +31,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from voice_sources import Doc, collect  # noqa: E402
 from voice_score import (  # noqa: E402
-    CUSTOMER_TYPES, RANKED_TYPES, STAGES, TYPES, find_quote, merged_weights, norm, score_themes,
-    account_values,
+    CUSTOMER_TYPES, FACTORS, RANKED_TYPES, STAGES, TYPES, apply_weigh_on, find_quote, merged_weights, norm,
+    score_themes, account_values,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -62,7 +62,12 @@ class WS:
         self.state = self.root / STATE
         (self.state / "items").mkdir(parents=True, exist_ok=True)
         (self.state / "docs").mkdir(parents=True, exist_ok=True)
-        self.weights = merged_weights(self.cfg.get("weights"))
+        self.weigh_on = self.cfg.get("weigh_on")
+        if self.weigh_on is not None:
+            unknown = [f for f in self.weigh_on if f not in FACTORS]
+            if unknown:
+                die(f"weigh_on has {unknown}; use any of {FACTORS}")
+        self.weights = apply_weigh_on(merged_weights(self.cfg.get("weights")), self.weigh_on)
         self.accounts = load_accounts(self.root / self.cfg.get("accounts_file", "accounts.csv"))
         v = self.cfg.get("vendor", {})
         self.vendor_name = (v.get("name") or "").lower()
@@ -609,6 +614,7 @@ def cmd_build(ws: WS, args) -> None:
     new_names = sorted({i["theme"] for i in good} - set(themes["themes"]))
     data = {
         "product": ws.cfg.get("product", ""), "today": ws.today.isoformat(), "weights": ws.weights,
+        "weigh_on": FACTORS if ws.weigh_on is None else ws.weigh_on,
         "risk_window_days": int(ws.cfg.get("risk_window_days", 120)),
         "types": TYPES, "ranked_types": sorted(RANKED_TYPES), "stages": STAGES,
         "accounts": ws.accounts, "account_values": account_values(ws.accounts, ws.weights),
@@ -652,8 +658,12 @@ def money(n) -> str:
 
 def summary_md(data: dict) -> str:
     items = {i["id"]: i for i in data["items"]}
+    off = [f for f in FACTORS if f not in data["weigh_on"]]
+    weigh = f"Weighed on: {', '.join(data['weigh_on']) or 'nothing, every account and mention counts the same'}."
+    if off and data["weigh_on"]:
+        weigh += f" Not weighed: {', '.join(off)}."
     L = [f"# Customer voice: {data['product'] or 'summary'}", "",
-         f"As of {data['today']}. {len(data['items'])} checked items from {data['coverage']['read']} documents.", "",
+         f"As of {data['today']}. {len(data['items'])} checked items from {data['coverage']['read']} documents. {weigh}", "",
          "## Top themes", "", "| # | Theme | Score | Accounts | ARR | Pipeline | Last |", "|---|---|---|---|---|---|---|"]
     top = data["ranked"][:10]
     best = top[0]["score"] if top else 1

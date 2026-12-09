@@ -75,6 +75,7 @@ tr.detail td{background:var(--bg);padding:14px 18px}
 <main>
   <div class="kpis" id="kpis"></div>
   <details class="card" id="weights"><summary>Weights</summary><div class="pad">
+    <p class="muted" id="weighnote"></p>
     <div class="sliders" id="sliders"></div>
     <p><button id="reset">Back to the config weights</button></p>
   </div></details>
@@ -340,8 +341,13 @@ function renderKPIs() {
 function renderSliders() {
   const S = [["revenue", "Revenue", 0, 5, 0.5], ["tier", "Tier", 0, 5, 0.5], ["half_life_days", "Half-life in days (0 = never fades)", 0, 365, 15],
              ["severity", "Severity", 0, 5, 0.5], ["depth", "Repeats from one account", 0, 1, 0.05], ["relayed", "Points your team relayed", 0, 1, 0.05]];
-  const st = DATA.stages.map(s => [s, `Stage: ${s}`, 0, 2, 0.05]);
-  $("#sliders").innerHTML = S.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-${k}">${W[k]}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W[k]}" data-k="${k}"></label>`).join("")
+  const factor = {revenue: "revenue", tier: "tier", half_life_days: "recency", severity: "severity"};
+  const on = new Set(DATA.weigh_on);
+  const S2 = S.filter(([k]) => !factor[k] || on.has(factor[k]));
+  const st = on.has("stage") ? DATA.stages.map(s => [s, `Stage: ${s}`, 0, 2, 0.05]) : [];
+  const off = ["revenue", "tier", "stage", "recency", "severity", "channel"].filter(f => !on.has(f));
+  $("#weighnote").textContent = off.length ? `Not weighed: ${off.join(", ")}. Change it with "change my weights" in Claude Code.` : "";
+  $("#sliders").innerHTML = S2.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-${k}">${W[k]}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W[k]}" data-k="${k}"></label>`).join("")
     + st.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-s-${k}">${W.stage[k] ?? 1}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W.stage[k] ?? 1}" data-s="${k}"></label>`).join("");
   $("#sliders").querySelectorAll("input").forEach(inp => inp.oninput = () => {
     const v = parseFloat(inp.value);

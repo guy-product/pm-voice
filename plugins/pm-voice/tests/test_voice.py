@@ -242,6 +242,42 @@ class TestScoring(unittest.TestCase):
         self.assertAlmostEqual(vals["Trial"] / base["Trial"], 2.0 / 0.9, places=5)
 
 
+class TestWeighOn(unittest.TestCase):
+    accounts = {"Big": {"stage": "customer", "tier": 1, "arr": 400000},
+                "Small": {"stage": "churned", "tier": 3, "arr": 40000}}
+
+    def test_none_makes_every_account_equal(self):
+        from voice_score import apply_weigh_on
+        w = apply_weigh_on(merged_weights({}), [])
+        vals = account_values(self.accounts, w)
+        self.assertEqual(vals["Big"], vals["Small"])
+        self.assertEqual((w["half_life_days"], w["severity"]), (0, 0))
+        self.assertEqual(set(w["source"].values()), {1.0})
+
+    def test_only_picked_factors_stay_on(self):
+        from voice_score import apply_weigh_on
+        w = apply_weigh_on(merged_weights({"revenue": 5, "tier": 4}), ["revenue", "recency"])
+        self.assertEqual((w["revenue"], w["tier"], w["half_life_days"]), (5, 0, 90))
+        self.assertEqual(set(w["stage"].values()), {1.0})
+
+    def test_config_weigh_on_reaches_the_report(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            ws = tmp / "ws"
+            run("init", str(ws), "--example")
+            cfg = json.loads((ws / "voice.config.json").read_text(encoding="utf-8"))
+            cfg["weigh_on"] = ["recency"]
+            (ws / "voice.config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            run("--ws", str(ws), "ingest")
+            run("--ws", str(ws), "build")
+            data = json.loads((ws / ".voice" / "data.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["weigh_on"], ["recency"])
+            self.assertEqual(len(set(data["account_values"].values())), 1)
+            self.assertIn("Not weighed: revenue, tier, stage, severity, channel", (ws / "summary.md").read_text(encoding="utf-8"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class TestReportMatchesPython(Workspace):
     def test_sliders_use_the_same_math(self):
         node = shutil.which("node")

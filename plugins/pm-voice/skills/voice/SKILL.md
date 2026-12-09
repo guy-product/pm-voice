@@ -13,7 +13,8 @@ Pick the section from the ask:
 
 | Ask | Section |
 | --- | --- |
-| No workspace yet, "set up", "change my weights", "add a source" | A. Setup |
+| No workspace yet, "set up", "add a source" | A. Setup |
+| "Change my weights", "stop weighing by revenue" | A, steps 5 to 8 |
 | "Update", "pull new calls", "I added files", first run after setup | B. Collect, C. Read, D. Themes, E. Build |
 | "What are the top pains", "what did Orvana say", "what did we promise" | F. Answer from the data |
 | "That item is wrong", "merge these themes" | G. Review |
@@ -24,23 +25,47 @@ Try it on the example: `voice.py init <folder> --example`, then run B to E on th
 
 Ask with AskUserQuestion, at most 4 questions per call. Each question names what it is about and puts the recommended option first. Then write `voice.config.json` and `accounts.csv` (start from `voice.py init <folder>`).
 
-1. **Workspace.** A folder for this product's voice data. Default: `./customer-voice`. It will hold copies of calls and emails, so keep it out of any shared or pushed repo; add it to `.gitignore` if it sits inside one.
-2. **Your team.** Product name, your company's email domains, and the first names of the people who talk to customers (sales, success, solutions, product). The script uses these to tell your team's words from the customer's. Ask for the list in free text.
-3. **Sources.** One multi-select question. Offer each connector this session actually has (look at your tools: call recorders such as Gong, Granola, Zoom, Fathom; Slack; Gmail or Outlook; CRM or support tools such as HubSpot, Salesforce, Zendesk, Intercom), plus "Files I export into a folder". Mention only connectors you can see. For each pick, ask how far back to pull (30, 90 or 180 days, 90 recommended).
+1. **Say what it needs.** Before the first question, show this and nothing else:
+
+   ```text
+   pm-voice needs four things. Only the first three are required.
+
+   1. Conversations      call transcripts, emails, Slack threads, support tickets or CRM notes,
+                         from tools this session is connected to or from files you export
+   2. Your team          your people's names and your email domain, so your reps' words are
+                         never counted as customer voice
+   3. Your accounts      the companies you talk to, with their email domains or Slack channels,
+                         so each conversation lands on the right account
+   4. Weighing data      only for what you choose to weigh on: revenue, tier, deal stage,
+                         renewal dates. You can skip all of it and every account counts the same
+   ```
+
+2. **Workspace.** A folder for this product's voice data. Default: `./customer-voice`. It will hold copies of calls and emails, so keep it out of any shared or pushed repo; add it to `.gitignore` if it sits inside one.
+3. **Your team.** Product name, your company's email domains, and the first names of the people who talk to customers (sales, success, solutions, product). Ask in free text.
+4. **Conversations.** One multi-select question. Offer each connector this session actually has (look at your tools: call recorders such as Gong, Granola, Zoom, Fathom; Slack; Gmail or Outlook; support or CRM tools such as Zendesk, Intercom, HubSpot, Salesforce), plus "Files I export into a folder". Name only connectors you can see. For each pick, ask how far back to pull (30, 90 or 180 days, 90 recommended).
    - Files: one folder per kind under `sources/` (calls, email, slack, tickets). The script reads `.vtt`, `.srt`, `.txt`, `.md`, transcript `.json` (Granola, Gong, generic), `.eml`, `.mbox`, a Slack export folder (`channels.json` plus a folder per channel) and `.csv` (tickets or CRM notes: it finds the date, account, subject and body columns)
    - Connectors: write each as `{"path": "sources/<name>", "connector": "<name>", "since": "YYYY-MM-DD"}` in `sources`
-4. **Accounts.** Ask where the account list lives: a CRM connector, a CSV they have, or typed in chat. Columns: `account, stage, tier, arr, potential_arr, renewal, domains, slack_channels, aliases, owner, segment`. Stage is `customer`, `poc`, `prospect`, `churned` or `lost`. ARR for customers and churned; potential_arr for POCs and prospects. Domains and Slack channels are how documents find their account, so ask for them. Any column can be blank.
-5. **Weights.** Two AskUserQuestion calls. Map each answer to the config value in brackets:
-   - Revenue: how much a bigger account should count. None (0), Some (2), A lot (3, recommended), Most of all (5) → `weights.revenue`
-   - Tier: None (0), Some (2, recommended), A lot (4) → `weights.tier`
-   - Recency: a mention loses half its weight after 30 days, 90 days (recommended), 180 days, or never (0) → `weights.half_life_days`
-   - Severity: how much a blocker or urgent ask outweighs a nice-to-have. Little (1), Some (3, recommended), A lot (5) → `weights.severity`
-   - Who counts most: Customers first (customer 1.0, poc 0.9, prospect 0.6, churned 0.4, lost 0.5; recommended), Pipeline first (poc 1.2, prospect 1.0, customer 0.9, churned 0.3, lost 0.6), Retention first (customer 1.2, churned 0.8, poc 0.7, prospect 0.4, lost 0.3), Equal (all 1.0) → `weights.stage`
-   - One account repeating itself: Count once (0), Some extra (0.3, recommended), A lot extra (0.7). Each account counts once per theme whatever the answer; this only sets how much its repeats add → `weights.depth`
-   - Channels: Calls and emails count most (recommended: call 1.0, email 1.0, slack 0.8, ticket 0.7, note 0.6), All equal (all 1.0) → `weights.source`
-   - A customer point a rep repeated (in a CRM note or loss review): half weight (0.5, recommended), full (1.0), ignore (0) → `weights.relayed`
-   Tell the user every weight can be changed later, and that the report has sliders for revenue, tier, recency, severity and repeats.
-6. Run `voice.py ingest` and show its output. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then go to C.
+5. **What to weigh on.** One AskUserQuestion call with two multi-select questions. Say that a need always ranks by how many accounts raise it, and these only decide which accounts and mentions count more:
+   - "Which facts about an account should make its needs rank higher?" Options: Revenue (ARR for customers, deal size for POCs and prospects); Tier (your own account tiers); Deal stage (customer, POC, prospect, churned, lost); None, every account counts the same
+   - "Which facts about a mention should make it count more?" Options: Recency (newer counts more); Severity (a deal blocker or urgent ask counts more than a nice-to-have); Channel (calls and emails count more than Slack and tickets); None, every mention counts the same
+   - "None" with another option picked: ask which they meant. Recency, severity and channel come from the conversations, so they need no data
+6. **Where the data comes from.** Ask only about what step 5 picked, one question per item, all in one call:
+   - Accounts list with domains or Slack channels (always asked): your CRM (name each CRM connector you can see), a CSV or spreadsheet export, type them in chat, or build it from the conversations (you list the companies you find by email domain and Slack channel, and the user confirms each one)
+   - Revenue: your CRM, a billing tool you can see, a CSV or spreadsheet, type it in chat, or "Don't weigh on revenue after all". Ask in the same question for renewal dates from the same place, and say that without renewal dates the Risk tab stays empty
+   - Tier: a CRM field, a CSV or spreadsheet, type it in chat, set from revenue bands (top third by ARR is tier 1, then 2, then 3), or "Don't weigh on tier after all"
+   - Deal stage: your CRM, a CSV or spreadsheet, type it in chat, read it from the conversations (you propose a stage per account with the quote that shows it, and the user confirms), or "Don't weigh on stage after all"
+   - Deal stage not picked: say that stage also fills the POCs, Lost deals and Risk tabs, and ask whether to collect it for those tabs only. Collected that way, it gives every stage the weight 1.0
+   - Read connectors with their read tools only. Write what you get to `accounts.csv`: `account, stage, tier, arr, potential_arr, renewal, domains, slack_channels, aliases, owner, segment`. Stage is `customer`, `poc`, `prospect`, `churned` or `lost`; ARR for customers and churned, potential_arr for POCs and prospects. Leave a column blank when it was not picked or not found, and list the accounts missing a value the user picked
+7. **How much.** One question per factor still picked, in one or two calls. Map each answer to the config value in brackets:
+   - Revenue: Some (2), A lot (3, recommended), Most of all (5) → `weights.revenue`
+   - Tier: Some (2, recommended), A lot (4) → `weights.tier`
+   - Deal stage: Customers first (customer 1.0, poc 0.9, prospect 0.6, churned 0.4, lost 0.5; recommended), Pipeline first (poc 1.2, prospect 1.0, customer 0.9, churned 0.3, lost 0.6), Retention first (customer 1.2, churned 0.8, poc 0.7, prospect 0.4, lost 0.3) → `weights.stage`
+   - Recency: a mention loses half its weight after 30 days, 90 days (recommended) or 180 days → `weights.half_life_days`
+   - Severity: Little (1), Some (3, recommended), A lot (5) → `weights.severity`
+   - Channel: Calls and emails count most (call 1.0, email 1.0, slack 0.8, ticket 0.7, note 0.6; recommended), or set each yourself → `weights.source`
+8. **Write the config.** Put what was picked in `weigh_on` (any of `revenue`, `tier`, `stage`, `recency`, `severity`, `channel`; `[]` for none). Everything not picked is off: revenue 0, tier 0, every stage 1.0, half_life_days 0, severity 0, every channel 1.0. Two settings keep their defaults whatever was picked, because they guard against noise rather than weigh accounts: repeats from one account (`depth` 0.3) and points a rep relayed (`relayed` 0.5). Tell the user both in one line each.
+   Then show what is on and off in a short table, with what each off item means (for example "Tier: off, all tiers count the same"), and say that `/pm-voice:voice` "change my weights" reruns steps 5 to 8, and that the report's sliders move only what is on.
+9. Run `voice.py ingest` and show its output. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then go to C.
 
 ## B. Collect
 
