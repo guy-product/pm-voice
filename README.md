@@ -2,12 +2,12 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-pm-voice reads every customer call, email, Slack thread and ticket you give it and tells you what customers and POCs need, ranked by the accounts behind each need. You set how much revenue, tier, deal stage and recency count. Every point it shows carries a word-for-word quote, and a script refuses any quote it cannot find in the source.
+pm-voice reads every customer call, email, Slack thread and ticket you give it and tells you what customers and POCs need, ranked by the accounts behind each need, weighted by revenue, tier, deal stage or recency only if you choose. Every point it shows carries a word-for-word quote, and a script refuses any quote it cannot find in the source.
 
 What it does for you:
 
 - **Ranks needs by accounts, not noise.** Each account counts once per theme, however many calls, emails and threads repeat it. A theme that rests mostly on one account says so
-- **Weighs what matters to you.** Revenue, tier, stage (customer, POC, prospect, churned, lost), recency, severity and channel, set at setup and moved with sliders in the report
+- **Weighs only what you choose.** Setup explains what it needs, asks what to weigh on (revenue, tier, stage, recency, severity, channel, or none of them) and where that data lives: your CRM, a spreadsheet, typed in, or read from the conversations. Sliders in the report move what is on
 - **Tracks promises.** What your team committed to, to whom and by when, and which promises slipped or fall after the renewal date
 - **Follows POCs.** Each POC's success criteria and their latest status, its blockers and the competitors in play
 - **Explains lost deals.** Gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed

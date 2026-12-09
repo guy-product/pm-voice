@@ -1,6 +1,19 @@
 # Weights
 
-Set at setup in `voice.config.json` under `weights`. The report's Weights panel moves the main ones live; the config keeps the defaults you return to.
+Setup asks what you want to weigh on, where that data comes from, and then how much. You can weigh on none of it: every account and mention then counts the same, and needs rank only by how many accounts raise them.
+
+`weigh_on` in `voice.config.json` lists what is on: any of `revenue`, `tier`, `stage`, `recency`, `severity`, `channel`, or `[]` for none. A factor not listed is off whatever its value under `weights`, and the report hides its slider. Leave `weigh_on` out to keep all six on.
+
+| Factor | Data it needs | Where setup can get it |
+| --- | --- | --- |
+| revenue | ARR, or deal size for POCs and prospects; renewal dates for the Risk tab | CRM or billing connector, CSV, typed in |
+| tier | Your tier per account | CRM field, CSV, typed in, or set from revenue bands |
+| stage | customer, poc, prospect, churned or lost | CRM, CSV, typed in, or proposed from the conversations for you to confirm |
+| recency, severity, channel | Nothing: they come from the conversations | |
+
+Stage also fills the POCs, Lost deals and Risk tabs, so setup offers to collect it for those tabs even when you do not weigh on it.
+
+The values below apply to the factors that are on. The report's Weights panel moves them live; the config keeps the values you return to.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
