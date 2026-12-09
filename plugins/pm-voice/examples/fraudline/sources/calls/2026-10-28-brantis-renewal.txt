@@ -1,0 +1,13 @@
+Title: Brantis Credit Union renewal conversation
+Date: 2026-10-28
+Attendees: Omer (Fraudline CSM), Rafi (Fraudline AE), Gail Morrow (Brantis, BSA Officer)
+
+Omer: Renewal is coming up at year end. How do you feel about the product?
+Gail Morrow: Honestly, mixed. I have two analysts and they spend most of the day closing alerts that are false positives.
+Gail Morrow: I need to be able to select fifty alerts and close them in one go with one reason. Clicking each one is killing us.
+Rafi: Bulk close is something we hear about.
+Gail Morrow: I have asked for it four times now. I am starting to wonder if anyone is listening.
+Gail Morrow: The other thing is SAR filing. We are small, we cannot afford someone retyping cases into the filing portal.
+Gail Morrow: And the core banking sync breaks every couple of weeks. When it fails nobody tells us until the alerts stop showing up.
+Omer: That last one I did not know about. Let me open a ticket today.
+Gail Morrow: If bulk close is not there by renewal, I will have to look at other options. Price matters for a shop our size.

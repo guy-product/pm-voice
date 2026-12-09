@@ -1,0 +1,15 @@
+{
+  "title": "Kesto Payments POC review",
+  "date": "2026-11-20",
+  "attendees": ["Rafi (Fraudline AE)", "Yuval (Fraudline SE)", "Tomas Weber (Kesto, Head of Risk)", "Ines Duarte (Kesto, Finance)"],
+  "transcript": [
+    {"speaker": "Rafi", "start": "00:00:02", "text": "How has the first month of the POC gone from your side?"},
+    {"speaker": "Tomas Weber", "start": "00:00:07", "text": "Detection quality is good. The models caught a card-testing ring our rules missed."},
+    {"speaker": "Tomas Weber", "start": "00:00:18", "text": "Integration is the pain. We push transactions in a nightly file and that means a day of lag on every alert."},
+    {"speaker": "Tomas Weber", "start": "00:00:29", "text": "We need a streaming or API option before we can move to production."},
+    {"speaker": "Ines Duarte", "start": "00:00:40", "text": "On commercials, per-alert pricing is a problem for us. Our volume doubles in November and December, so the bill would swing wildly."},
+    {"speaker": "Ines Duarte", "start": "00:00:52", "text": "A flat platform fee with a volume band would be much easier to get approved."},
+    {"speaker": "Tomas Weber", "start": "00:01:01", "text": "And small thing, but analysts asked why every alert time is in UTC. They work in Lisbon time."},
+    {"speaker": "Tomas Weber", "start": "00:01:12", "text": "Also when an examiner asks why something was flagged, we need the reasons. Our regulator is getting stricter on model explainability."}
+  ]
+}

@@ -1,0 +1,11 @@
+id,date,account,requester,subject,body,status
+T-1041,2026-08-19,Quillfield Pay,leo.brandt@quillfield.example,Refund alerts flooding queue,"After the merchant onboarding, refunds trigger velocity alerts. 400+ alerts this week, almost all false positives.",closed
+T-1088,2026-09-08,Brantis Credit Union,gail.morrow@brantis.example,Core sync failed,"No alerts since last night. The nightly core banking sync seems to have failed. No notification was sent.",closed
+T-1102,2026-09-30,Vellmore Bank,ben.ruiz@vellmore.example,Duplicate alerts for one customer,"Customer 88213 produced 7 alerts in one day for the same pattern. Please group or dedupe.",open
+T-1120,2026-10-09,Lumora Neobank,zoe.adeyemi@lumora.example,Timestamps in UTC,"Alert times show UTC. Analysts in Stockholm misread them. Please show local time or let us set a timezone.",open
+T-1131,2026-10-16,Kesto Payments,tomas.weber@kesto.example,Alert time zone,"Can alert timestamps be shown in Europe/Lisbon?",open
+T-1149,2026-10-27,Brantis Credit Union,gail.morrow@brantis.example,Bulk close,"Need to select many alerts and close them with one reason.",open
+T-1163,2026-11-09,Vellmore Bank,ben.ruiz@vellmore.example,Export missing reason,"Case export PDF has the risk score but no explanation of what drove it. Needed for exam binder.",open
+T-1170,2026-11-16,Brantis Credit Union,gail.morrow@brantis.example,Core sync failed again,"Sync failed Monday, noticed Tuesday afternoon. Please add failure alerts.",open
+T-1182,2026-11-26,Lumora Neobank,zoe.adeyemi@lumora.example,Bulk assign,"Need to assign 50+ alerts to one investigator at once.",open
+T-1190,2026-12-01,Quillfield Pay,leo.brandt@quillfield.example,Threshold change request,"Please lower refund velocity threshold for MCC 5411. Would prefer to change this ourselves.",open

@@ -1,0 +1,10 @@
+{
+  "doc_id": "2026-11-12-brantis-bulk-close-followup-2942d5",
+  "doc_hash": "2942d56f6ab35f27",
+  "sentiment": -1,
+  "items": [
+    {"type": "request", "theme": "Bulk close alerts", "summary": "Follows up again on bulk close and still has no delivery date", "quote": "Still no date for bulk close.", "speaker": "Gail Morrow", "severity": 2, "area": "Alerts"},
+    {"type": "workaround", "theme": "Bulk close alerts", "summary": "Team closed another 280 alerts by hand this week because bulk close is missing", "quote": "We closed another 280 alerts by hand this week.", "speaker": "Gail Morrow", "severity": 2, "area": "Alerts"},
+    {"type": "bug", "theme": "Core sync failures", "summary": "Core sync failed again on Monday and was only noticed Tuesday afternoon", "quote": "the core sync failed again on Monday and we only noticed Tuesday afternoon", "speaker": "Gail Morrow", "severity": 2, "area": "Core sync"}
+  ]
+}

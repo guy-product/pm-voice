@@ -1,0 +1,25 @@
+{
+  "doc_id": "support-t-1120-1feeae",
+  "doc_hash": "1feeae14cdf9ce7f",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "Local timezone for timestamps",
+      "summary": "Alert times show in UTC and analysts in Stockholm misread them",
+      "quote": "Alert times show UTC. Analysts in Stockholm misread them.",
+      "speaker": "zoe.adeyemi@lumora.example",
+      "severity": 2,
+      "area": "Alerts"
+    },
+    {
+      "type": "request",
+      "theme": "Local timezone for timestamps",
+      "summary": "Asks to show alert times in local time or let them set a timezone",
+      "quote": "Please show local time or let us set a timezone.",
+      "speaker": "zoe.adeyemi@lumora.example",
+      "severity": 2,
+      "area": "Alerts"
+    }
+  ]
+}

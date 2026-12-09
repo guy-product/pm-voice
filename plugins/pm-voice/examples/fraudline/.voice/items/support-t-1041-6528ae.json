@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1041-6528ae",
+  "doc_hash": "6528aea5dc155f54",
+  "sentiment": -1,
+  "items": [
+    {
+      "type": "pain",
+      "theme": "False positive alert volume",
+      "summary": "Refunds trigger velocity alerts after merchant onboarding: 400+ alerts in a week, almost all false positives",
+      "quote": "400+ alerts this week, almost all false positives.",
+      "speaker": "leo.brandt@quillfield.example",
+      "severity": 2,
+      "area": "Alerts"
+    }
+  ]
+}

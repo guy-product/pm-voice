@@ -1,0 +1,14 @@
+{
+  "doc_id": "2026-11-20-kesto-poc-review-9b5923",
+  "doc_hash": "9b592363a8ba7bf2",
+  "sentiment": 0,
+  "items": [
+    {"type": "praise", "theme": "Detection quality", "summary": "Models caught a card-testing ring their own rules missed", "quote": "The models caught a card-testing ring our rules missed.", "speaker": "Tomas Weber", "severity": 1, "area": "Detection"},
+    {"type": "pain", "theme": "Real-time transaction ingestion", "summary": "Transactions arrive in a nightly file, giving a day of lag on every alert", "quote": "We push transactions in a nightly file and that means a day of lag on every alert.", "speaker": "Tomas Weber", "severity": 2, "area": "Integration"},
+    {"type": "blocker", "theme": "Real-time transaction ingestion", "summary": "Needs a streaming or API ingestion option before moving to production", "quote": "We need a streaming or API option before we can move to production.", "speaker": "Tomas Weber", "severity": 3, "area": "Integration"},
+    {"type": "objection", "theme": "Per-alert pricing model", "summary": "Per-alert pricing is a problem because volume doubles in November and December, making the bill swing", "quote": "per-alert pricing is a problem for us", "speaker": "Ines Duarte", "severity": 2, "area": "Pricing"},
+    {"type": "request", "theme": "Per-alert pricing model", "summary": "A flat platform fee with a volume band would be much easier to get approved", "quote": "A flat platform fee with a volume band would be much easier to get approved.", "speaker": "Ines Duarte", "severity": 2, "area": "Pricing"},
+    {"type": "request", "theme": "Local time zone display", "summary": "Analysts work in Lisbon time but every alert time shows in UTC", "quote": "analysts asked why every alert time is in UTC", "speaker": "Tomas Weber", "severity": 1, "area": "Alerts"},
+    {"type": "request", "theme": "Reason codes on alerts", "summary": "Needs the reasons behind each flag for examiners as their regulator gets stricter on model explainability", "quote": "when an examiner asks why something was flagged, we need the reasons", "speaker": "Tomas Weber", "severity": 2, "area": "Alerts"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "doc_id": "support-t-1190-51acb3",
+  "doc_hash": "51acb340a1ec65e2",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "request",
+      "theme": "Self-serve rule thresholds",
+      "summary": "Asks to lower the refund velocity threshold for one merchant category and would prefer to change thresholds themselves",
+      "quote": "Would prefer to change this ourselves.",
+      "speaker": "leo.brandt@quillfield.example",
+      "severity": 2,
+      "area": "Rules"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  {"id": "C01BRANTIS", "name": "ext-brantis", "purpose": {"value": "Shared channel with Brantis Credit Union"}},
+  {"id": "C01LUMORA", "name": "ext-lumora", "purpose": {"value": "Shared channel with Lumora Neobank"}},
+  {"id": "C01KESTO", "name": "ext-kesto", "purpose": {"value": "Shared channel with Kesto Payments POC"}}
+]

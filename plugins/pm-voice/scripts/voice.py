@@ -1,0 +1,743 @@
+#!/usr/bin/env python3
+"""pm-voice: aggregate what customers and POCs say across calls, emails, Slack and tickets.
+
+Claude does the reading (the voice skill); this script does everything that must be exact:
+reading the files, matching accounts, checking every quote word for word, scoring and the report.
+Standard library only, Python 3.10+.
+
+  voice.py init <folder> [--example]   make a workspace (or copy the example company)
+  voice.py ingest                      read every source into .voice/docs
+  voice.py todo [--batch N]            documents not yet read by Claude, in batches
+  voice.py verify                      check every item Claude wrote, quote by quote
+  voice.py themes                      theme names Claude proposed that are not yet on the list
+  voice.py review <action> ...         reject an item, merge or rename a theme, move an item
+  voice.py build                       verify, score, write report.html and summary.md
+  voice.py status                      what is read, what is left
+
+Run from the workspace folder or pass --ws <folder>.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import shutil
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from voice_sources import Doc, collect  # noqa: E402
+from voice_score import (  # noqa: E402
+    CUSTOMER_TYPES, RANKED_TYPES, STAGES, TYPES, find_quote, merged_weights, norm, score_themes,
+    account_values,
+)
+
+HERE = Path(__file__).resolve().parent
+PLUGIN = HERE.parent
+CONFIG = "voice.config.json"
+STATE = ".voice"
+
+
+def die(msg: str) -> None:
+    print(f"error: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def out(s: str = "") -> None:
+    sys.stdout.write(s + "\n")
+
+
+# ---------- workspace ----------
+
+class WS:
+    def __init__(self, root: Path):
+        self.root = root.resolve()
+        cfg = self.root / CONFIG
+        if not cfg.exists():
+            die(f"no {CONFIG} in {self.root}. Run: voice.py init <folder>, or the voice skill's setup")
+        self.cfg = json.loads(cfg.read_text(encoding="utf-8"))
+        self.state = self.root / STATE
+        (self.state / "items").mkdir(parents=True, exist_ok=True)
+        (self.state / "docs").mkdir(parents=True, exist_ok=True)
+        self.weights = merged_weights(self.cfg.get("weights"))
+        self.accounts = load_accounts(self.root / self.cfg.get("accounts_file", "accounts.csv"))
+        v = self.cfg.get("vendor", {})
+        self.vendor_name = (v.get("name") or "").lower()
+        self.vendor_domains = [d.lower().lstrip("@") for d in v.get("domains", [])]
+        self.vendor_people = [p.lower() for p in v.get("people", [])]
+        t = self.cfg.get("today")
+        self.today = date.fromisoformat(t) if t else date.today()
+
+    def path(self, name: str) -> Path:
+        return self.state / name
+
+    def is_vendor(self, who: str) -> bool:
+        w = (who or "").lower()
+        if not w:
+            return False
+        if self.vendor_name and self.vendor_name in w:
+            return True
+        if any(w.endswith("@" + d) or ("@" + d) in w for d in self.vendor_domains):
+            return True
+        first = re.split(r"[\s(<@]", w.strip())[0]
+        return any(first == p or w.startswith(p) for p in self.vendor_people)
+
+
+def to_int(s) -> int | None:
+    s = str(s or "").replace(",", "").replace("$", "").strip()
+    if not s:
+        return None
+    m = re.match(r"^(\d+(?:\.\d+)?)\s*([kKmM]?)$", s)
+    if not m:
+        return None
+    n = float(m.group(1)) * {"k": 1e3, "m": 1e6}.get(m.group(2).lower(), 1)
+    return int(n)
+
+
+def load_accounts(p: Path) -> dict:
+    if not p.exists():
+        return {}
+    acc = {}
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            row = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+            name = row.get("account") or row.get("name")
+            if not name:
+                continue
+            stage = (row.get("stage") or "customer").lower()
+            acc[name] = {
+                "stage": stage if stage in STAGES else "customer",
+                "tier": to_int(row.get("tier")),
+                "arr": to_int(row.get("arr")),
+                "potential_arr": to_int(row.get("potential_arr")),
+                "renewal": row.get("renewal", ""),
+                "domains": [d.strip().lower() for d in re.split(r"[;,\s]+", row.get("domains", "")) if d.strip()],
+                "slack_channels": [c.strip().lstrip("#").lower() for c in re.split(r"[;,\s]+", row.get("slack_channels", "")) if c.strip()],
+                "aliases": [a.strip() for a in re.split(r"[;|]", row.get("aliases", "")) if a.strip()],
+                "owner": row.get("owner", ""),
+                "segment": row.get("segment", ""),
+            }
+    return acc
+
+
+def match_account(doc: Doc, ws: WS) -> tuple[str, str]:
+    accts = ws.accounts
+    if doc.account:
+        for a, r in accts.items():
+            if norm(doc.account) in [norm(a)] + [norm(x) for x in r["aliases"]]:
+                return a, doc.account_how or "named"
+    if doc.kind == "slack" and doc.title.startswith("#"):
+        ch = doc.title[1:].lower()
+        for a, r in accts.items():
+            if ch in r["slack_channels"]:
+                return a, "slack channel"
+    hits = {}
+    for p in doc.participants + [t.speaker for t in doc.turns]:
+        for dom in re.findall(r"@([\w.-]+)", p.lower()):
+            for a, r in accts.items():
+                if dom in r["domains"]:
+                    hits[a] = hits.get(a, 0) + 1
+    if len(hits) == 1:
+        return next(iter(hits)), "email domain"
+    hay = " ".join([doc.title, doc.path, " ".join(doc.participants)]).lower()
+    named = [a for a, r in accts.items()
+             if any(re.search(r"\b" + re.escape(x.lower()) + r"\b", hay) for x in [a] + r["aliases"])]
+    if len(named) == 1:
+        return named[0], "name in title or attendees"
+    if hits:
+        best = max(hits, key=hits.get)
+        return best, "email domain (most participants)"
+    return "", "unassigned"
+
+
+# ---------- init ----------
+
+def cmd_init(args) -> None:
+    root = Path(args.folder).resolve()
+    if (root / CONFIG).exists() and not args.force:
+        die(f"{root / CONFIG} exists; pass --force to overwrite")
+    root.mkdir(parents=True, exist_ok=True)
+    if args.example:
+        src = PLUGIN / "examples" / "fraudline"
+        shipped = {"items", "themes.json", "review.json"}
+        for p in src.rglob("*"):
+            rel = p.relative_to(src).parts
+            if rel[0] == STATE and (len(rel) < 2 or rel[1] not in shipped):
+                continue
+            if p.is_file() and p.name not in ("report.html", "summary.md"):
+                dst = root / p.relative_to(src)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, dst)
+        out(f"Example workspace (Fraudline, a made-up company) copied to {root}, with Claude's reading of it")
+        out(f"Next: voice.py --ws {root} ingest, then voice.py --ws {root} build")
+        return
+    (root / "sources").mkdir(exist_ok=True)
+    tmpl = json.loads((PLUGIN / "examples" / "config.template.json").read_text(encoding="utf-8"))
+    (root / CONFIG).write_text(json.dumps(tmpl, indent=2) + "\n", encoding="utf-8")
+    acc = root / "accounts.csv"
+    if not acc.exists():
+        acc.write_text("account,stage,tier,arr,potential_arr,renewal,domains,slack_channels,aliases,owner,segment\n",
+                       encoding="utf-8")
+    out(f"Workspace made at {root}: {CONFIG}, accounts.csv, sources/")
+
+
+# ---------- ingest ----------
+
+def doc_text_file(doc: Doc, ws: WS) -> str:
+    lines = [f"doc_id: {doc.id}", f"kind: {doc.kind}", f"date: {doc.date}", f"title: {doc.title}",
+             f"account: {doc.account or '(unassigned)'} ({doc.account_how})",
+             f"source: {doc.path}"]
+    if doc.participants:
+        lines.append("participants: " + "; ".join(
+            f"{p} [{'your team' if ws.is_vendor(p) else 'customer'}]" for p in doc.participants))
+    lines.append("")
+    for i, t in enumerate(doc.turns):
+        side = "your team" if ws.is_vendor(t.speaker) else ("customer" if t.speaker else "unknown")
+        at = f" {t.at}" if t.at else ""
+        lines.append(f"[{i}]{at} {t.speaker or '(no speaker)'} ({side}): {t.text}")
+    return "\n".join(lines) + "\n"
+
+
+def cmd_ingest(ws: WS, args) -> None:
+    sources = [s for s in ws.cfg.get("sources", [{"path": "sources"}]) if s.get("path")]
+    docs, skipped = collect(ws.root, sources)
+    for d in docs:
+        d.account, d.account_how = match_account(d, ws)
+    docs.sort(key=lambda d: (d.date, d.path))
+    docdir = ws.path("docs")
+    keep = set()
+    with ws.path("docs.jsonl").open("w", encoding="utf-8") as f:
+        for d in docs:
+            f.write(json.dumps(d.to_json(), ensure_ascii=False) + "\n")
+            (docdir / f"{d.id}.txt").write_text(doc_text_file(d, ws), encoding="utf-8")
+            keep.add(f"{d.id}.txt")
+    for p in docdir.glob("*.txt"):
+        if p.name not in keep:
+            p.unlink()
+    by_kind, by_acct = {}, {}
+    for d in docs:
+        by_kind[d.kind] = by_kind.get(d.kind, 0) + 1
+        by_acct[d.account or "(unassigned)"] = by_acct.get(d.account or "(unassigned)", 0) + 1
+    out(f"Read {len(docs)} documents: " + ", ".join(f"{n} {k}" for k, n in sorted(by_kind.items())))
+    out("By account: " + ", ".join(f"{a} {n}" for a, n in sorted(by_acct.items(), key=lambda x: -x[1])))
+    missing = [a for a in ws.accounts if a not in by_acct]
+    if missing:
+        out("Accounts with no documents: " + ", ".join(missing))
+    un = [d for d in docs if not d.account]
+    for d in un:
+        out(f"  unassigned: {d.path} ({d.title}). Add a domain, alias or Slack channel to accounts.csv, or an 'Account:' line")
+    for s in skipped:
+        out(f"  skipped: {s}")
+    todo = pending(ws, docs)
+    out(f"Left for Claude to read: {len(todo)} of {len(docs)}")
+
+
+def load_docs(ws: WS) -> list[Doc]:
+    p = ws.path("docs.jsonl")
+    if not p.exists():
+        die("no documents yet. Run: voice.py ingest")
+    return [Doc.from_json(json.loads(l)) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def read_items_file(p: Path) -> dict:
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return {"error": f"not valid JSON: {e}"}
+    if isinstance(data, list):
+        data = {"items": data}
+    return data
+
+
+def pending(ws: WS, docs: list[Doc]) -> list[Doc]:
+    todo = []
+    for d in docs:
+        p = ws.path("items") / f"{d.id}.json"
+        if not p.exists():
+            todo.append(d)
+            continue
+        data = read_items_file(p)
+        if data.get("error") or data.get("doc_hash") not in (None, d.hash):
+            todo.append(d)
+    return todo
+
+
+def cmd_todo(ws: WS, args) -> None:
+    docs = load_docs(ws)
+    todo = pending(ws, docs)
+    batches, cur, words = [], [], 0
+    for d in todo:
+        n = len(d.text().split())
+        if cur and (len(cur) >= args.batch or words + n > args.words):
+            batches.append(cur)
+            cur, words = [], 0
+        cur.append({"doc_id": d.id, "hash": d.hash, "file": str(ws.path("docs") / f"{d.id}.txt"),
+                    "out": str(ws.path("items") / f"{d.id}.json"), "kind": d.kind, "account": d.account,
+                    "words": n})
+        words += n
+    if cur:
+        batches.append(cur)
+    print(json.dumps({"left": len(todo), "of": len(docs), "batches": batches}, indent=1))
+
+
+# ---------- verify ----------
+
+def load_themes(ws: WS) -> dict:
+    p = ws.path("themes.json")
+    t = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    t.setdefault("themes", {})
+    t.setdefault("map", {})
+    return t
+
+
+def load_review(ws: WS) -> dict:
+    p = ws.path("review.json")
+    r = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    r.setdefault("rejected", {})
+    r.setdefault("moved", {})
+    return r
+
+
+def canonical(theme: str, themes: dict) -> str:
+    seen = set()
+    t = theme.strip()
+    while t in themes["map"] and t not in seen:
+        seen.add(t)
+        t = themes["map"][t]
+    return t
+
+
+def same_person(a: str, b: str) -> bool:
+    a, b = norm(a), norm(b)
+    if not a or not b:
+        return True
+    ta, tb = re.split(r"[\s(<]", a)[0], re.split(r"[\s(<]", b)[0]
+    return a in b or b in a or ta == tb
+
+
+def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
+    docs = {d.id: d for d in load_docs(ws)}
+    themes = load_themes(ws)
+    review = load_review(ws)
+    good, bad, sentiment = [], [], {}
+    seen = set()
+    for p in sorted(ws.path("items").glob("*.json")):
+        doc_id = p.stem
+        data = read_items_file(p)
+        d = docs.get(doc_id)
+        if d is None:
+            bad.append({"id": doc_id, "why": "items file for a document that is no longer in the sources"})
+            continue
+        if data.get("error"):
+            bad.append({"id": doc_id, "why": data["error"]})
+            continue
+        if data.get("doc_hash") not in (None, d.hash):
+            bad.append({"id": doc_id, "why": "the document changed since Claude read it; run todo and read it again"})
+            continue
+        if isinstance(data.get("sentiment"), (int, float)):
+            sentiment[doc_id] = max(-2, min(2, data["sentiment"]))
+        turns = [{"speaker": t.speaker, "text": t.text, "at": t.at} for t in d.turns]
+        for n, it in enumerate(data.get("items", [])):
+            iid = f"{doc_id}:{n}"
+            why = check_item(it, d, turns, ws)
+            if why:
+                bad.append({"id": iid, "why": why, "quote": it.get("quote", ""), "type": it.get("type", "")})
+                continue
+            if iid in review["rejected"]:
+                continue
+            ti, _ = find_quote(it["quote"], turns)
+            spk = turns[ti]["speaker"]
+            vendor = ws.is_vendor(spk)
+            acct = it.get("account") or d.account
+            for a in ws.accounts:
+                if norm(acct) == norm(a) or norm(acct) in [norm(x) for x in ws.accounts[a]["aliases"]]:
+                    acct = a
+            key = (doc_id, norm(it["quote"]), it["type"])
+            if key in seen:
+                continue
+            seen.add(key)
+            theme = review["moved"].get(iid) or canonical(it["theme"], themes)
+            good.append({
+                "id": iid, "doc_id": doc_id, "type": it["type"], "theme": theme, "proposed_theme": it["theme"].strip(),
+                "summary": (it.get("summary") or "").strip(), "quote": it["quote"].strip(),
+                "speaker": spk, "side": "your team" if vendor else "customer",
+                "relayed": bool(vendor and it["type"] in CUSTOMER_TYPES),
+                "severity": int(it.get("severity") or 2), "competitor": (it.get("competitor") or "").strip(),
+                "due": it.get("due") or "", "status": (it.get("status") or "").strip().lower(),
+                "area": (it.get("area") or "").strip(),
+                "account": acct, "stage": ws.accounts.get(acct, {}).get("stage", ""),
+                "kind": d.kind, "date": d.date, "title": d.title, "path": d.path,
+                "at": turns[ti]["at"], "turn": ti,
+            })
+    return good, bad, sentiment
+
+
+def check_item(it: dict, d: Doc, turns: list[dict], ws: WS) -> str:
+    if not isinstance(it, dict):
+        return "item is not an object"
+    t = it.get("type")
+    if t not in TYPES:
+        return f"unknown type {t!r}; use one of {', '.join(TYPES)}"
+    if not (it.get("theme") or "").strip():
+        return "no theme"
+    ti, why = find_quote(it.get("quote", ""), turns)
+    if ti < 0:
+        return why
+    spk = turns[ti]["speaker"]
+    if it.get("speaker") and spk and not same_person(it["speaker"], spk):
+        return f"quote is said by {spk}, not {it['speaker']}"
+    vendor = ws.is_vendor(spk)
+    if t == "promise" and not vendor:
+        return "a promise must be said by your team"
+    sev = it.get("severity", 2)
+    if sev not in (1, 2, 3, None, ""):
+        return "severity must be 1, 2 or 3"
+    if t == "competitor" and not (it.get("competitor") or "").strip():
+        return "competitor mention with no competitor name"
+    if it.get("due") and not re.match(r"^\d{4}-\d\d-\d\d$", str(it["due"])):
+        return "due must be YYYY-MM-DD"
+    acct = it.get("account")
+    if acct and not any(norm(acct) == norm(a) or norm(acct) in [norm(x) for x in r["aliases"]]
+                        for a, r in ws.accounts.items()):
+        return f"account {acct!r} is not in the accounts file"
+    return ""
+
+
+def cmd_verify(ws: WS, args, quiet: bool = False):
+    good, bad, sentiment = verify(ws)
+    with ws.path("items.jsonl").open("w", encoding="utf-8") as f:
+        for it in good:
+            f.write(json.dumps(it, ensure_ascii=False) + "\n")
+    with ws.path("rejected.jsonl").open("w", encoding="utf-8") as f:
+        for b in bad:
+            f.write(json.dumps(b, ensure_ascii=False) + "\n")
+    ws.path("sentiment.json").write_text(json.dumps(sentiment, indent=1), encoding="utf-8")
+    if not quiet or bad:
+        out(f"Checked: {len(good)} items kept, {len(bad)} refused")
+        for b in bad:
+            q = f' "{b["quote"][:70]}"' if b.get("quote") else ""
+            out(f"  refused {b['id']}: {b['why']}{q}")
+    return good, bad, sentiment
+
+
+# ---------- themes and review ----------
+
+def cmd_themes(ws: WS, args) -> None:
+    good, _, _ = verify(ws)
+    themes = load_themes(ws)
+    known = set(themes["themes"])
+    by = {}
+    for it in good:
+        by.setdefault(it["theme"], []).append(it)
+    new = {t: v for t, v in by.items() if t not in known}
+    out(f"Themes on the list: {len(known)}. New names to place: {len(new)}")
+    for t in sorted(known):
+        n = len(by.get(t, []))
+        out(f"  [list] {t} ({n} items){': ' + themes['themes'][t].get('description', '') if themes['themes'][t].get('description') else ''}")
+    for t, v in sorted(new.items(), key=lambda x: -len(x[1])):
+        accts = sorted({i["account"] for i in v})
+        out(f"  [new]  {t} ({len(v)} items, {', '.join(accts)})")
+        for i in v[:3]:
+            out(f"           {i['type']}: {i['summary'][:90]}")
+
+
+def save_json(p: Path, data) -> None:
+    p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def cmd_review(ws: WS, args) -> None:
+    themes = load_themes(ws)
+    review = load_review(ws)
+    a = args.action
+    if a == "reject":
+        review["rejected"][args.a] = args.b or "rejected in review"
+        save_json(ws.path("review.json"), review)
+        out(f"Rejected {args.a}")
+    elif a == "unreject":
+        review["rejected"].pop(args.a, None)
+        save_json(ws.path("review.json"), review)
+        out(f"Restored {args.a}")
+    elif a == "move":
+        review["moved"][args.a] = args.b
+        save_json(ws.path("review.json"), review)
+        out(f"Moved {args.a} to {args.b}")
+    elif a in ("merge", "rename"):
+        src, dst = args.a, args.b
+        if not dst:
+            die(f"review {a} needs two theme names")
+        themes["map"][src] = dst
+        info = themes["themes"].pop(src, None)
+        themes["themes"].setdefault(dst, info or {"description": ""})
+        save_json(ws.path("themes.json"), themes)
+        out(f"{'Merged' if a == 'merge' else 'Renamed'} {src} into {dst}")
+    elif a == "add":
+        themes["themes"].setdefault(args.a, {"description": args.b or ""})
+        if args.b:
+            themes["themes"][args.a]["description"] = args.b
+        save_json(ws.path("themes.json"), themes)
+        out(f"Theme on the list: {args.a}")
+    else:
+        die("review actions: reject <item> [why], unreject <item>, move <item> <theme>, merge <from> <to>, rename <from> <to>, add <theme> [description]")
+
+
+# ---------- build ----------
+
+def views(ws: WS, items: list[dict], sentiment: dict, docs: list[Doc]) -> dict:
+    """Everything the report and summary show besides the theme ranking."""
+    today = ws.today
+    risk_days = int(ws.cfg.get("risk_window_days", 120))
+    acct_view = {}
+    for a, r in ws.accounts.items():
+        its = [i for i in items if i["account"] == a]
+        dd = [d for d in docs if d.account == a]
+        sents = [sentiment[d.id] for d in dd if d.id in sentiment]
+        renew_in = None
+        if r.get("renewal"):
+            try:
+                renew_in = (date.fromisoformat(r["renewal"]) - today).days
+            except ValueError:
+                pass
+        acct_view[a] = {
+            **{k: r[k] for k in ("stage", "tier", "arr", "potential_arr", "renewal", "owner", "segment")},
+            "renewal_in_days": renew_in, "docs": len(dd), "items": len(its),
+            "last_contact": max((d.date for d in dd), default=""),
+            "sentiment": round(sum(sents) / len(sents), 2) if sents else None,
+            "sentiment_trend": [(d.date, sentiment[d.id]) for d in sorted(dd, key=lambda x: x.date) if d.id in sentiment],
+            "churn_signals": sum(1 for i in its if i["type"] == "churn_risk"),
+        }
+    at_risk = []
+    for a, v in acct_view.items():
+        if v["stage"] != "customer":
+            continue
+        soon = v["renewal_in_days"] is not None and 0 <= v["renewal_in_days"] <= risk_days
+        signals = v["churn_signals"] > 0 or (v["sentiment"] is not None and v["sentiment"] < 0)
+        if soon and signals:
+            drivers = sorted({i["theme"] for i in items if i["account"] == a and i["type"] in ("churn_risk", "pain", "blocker", "request") and i["severity"] >= 2})
+            at_risk.append({"account": a, "arr": v["arr"] or 0, "renewal": v["renewal"],
+                            "renewal_in_days": v["renewal_in_days"], "sentiment": v["sentiment"],
+                            "churn_signals": v["churn_signals"], "drivers": drivers})
+    at_risk.sort(key=lambda x: (x["renewal_in_days"], -x["arr"]))
+    # Promises: one row per account and theme. The first commitment sets the date the customer heard;
+    # a later statement with a later date means the promise slipped.
+    groups = {}
+    for i in sorted((i for i in items if i["type"] == "promise"), key=lambda i: (i["date"], i["id"])):
+        groups.setdefault((i["account"], i["theme"]), []).append(i)
+    promises = []
+    for (acct, theme), its in groups.items():
+        first, last = its[0], its[-1]
+        dated = [i for i in its if i["due"]]
+        first_due = dated[0]["due"] if dated else ""
+        due = dated[-1]["due"] if dated else ""
+        r = ws.accounts.get(acct, {})
+        state = "open"
+        if any(i["status"] in ("kept", "done", "met", "shipped") for i in its):
+            state = "kept"
+        elif due and due < today.isoformat():
+            state = "overdue"
+        promises.append({
+            "id": last["id"], "ids": [i["id"] for i in its], "account": acct, "theme": theme,
+            "speaker": first["speaker"], "date": first["date"], "due": due, "first_due": first_due,
+            "summary": first["summary"], "latest": last["summary"] if len(its) > 1 else "",
+            "slipped": bool(first_due and due and due > first_due), "times": len(its), "state": state,
+            "after_renewal": bool(due and r.get("renewal") and due > r["renewal"] and r.get("stage") == "customer"),
+        })
+    # POC criteria: one row per account and theme, latest status wins.
+    poc = {}
+    crit = {}
+    for i in sorted((i for i in items if i["type"] == "poc_criterion"), key=lambda i: (i["date"], i["id"])):
+        crit.setdefault((i["account"], i["theme"]), []).append(i)
+    for (acct, theme), its in crit.items():
+        last = its[-1]
+        status = next((i["status"] for i in reversed(its) if i["status"]), "open")
+        poc.setdefault(acct, []).append({
+            "id": last["id"], "ids": [i["id"] for i in its], "theme": theme, "summary": its[0]["summary"],
+            "status": status, "due": next((i["due"] for i in reversed(its) if i["due"]), ""),
+            "date": last["date"], "speaker": last["speaker"], "times": len(its)})
+    comps = {}
+    for i in items:
+        if i["type"] == "competitor" and i["competitor"]:
+            c = comps.setdefault(i["competitor"], {"accounts": set(), "items": []})
+            c["accounts"].add(i["account"])
+            c["items"].append(i["id"])
+    comp_view = []
+    for name, c in comps.items():
+        accts = sorted(c["accounts"])
+        comp_view.append({
+            "competitor": name, "accounts": accts, "items": c["items"],
+            "lost_to": [a for a in accts if ws.accounts.get(a, {}).get("stage") in ("churned", "lost")],
+            "arr": sum((ws.accounts.get(a, {}).get("arr") or 0) for a in accts if ws.accounts.get(a, {}).get("stage") == "customer"),
+            "pipeline": sum((ws.accounts.get(a, {}).get("potential_arr") or 0) for a in accts if ws.accounts.get(a, {}).get("stage") in ("poc", "prospect")),
+        })
+    comp_view.sort(key=lambda c: (-len(c["accounts"]), c["competitor"]))
+    blockers = []
+    for i in items:
+        if i["type"] == "blocker":
+            r = ws.accounts.get(i["account"], {})
+            blockers.append({"id": i["id"], "account": i["account"], "stage": r.get("stage", ""),
+                             "money": (r.get("arr") or r.get("potential_arr") or 0), "theme": i["theme"],
+                             "summary": i["summary"], "date": i["date"]})
+    # deal blockers: themes that show up in lost or churned accounts, and whether won accounts raise them too
+    lost = {a for a, r in ws.accounts.items() if r["stage"] in ("churned", "lost")}
+    won = {a for a, r in ws.accounts.items() if r["stage"] == "customer"}
+    gap_rows = {}
+    for i in items:
+        if i["type"] in ("blocker", "churn_risk", "request", "pain", "objection") and i["account"] in lost:
+            g = gap_rows.setdefault(i["theme"], {"theme": i["theme"], "lost_accounts": set(), "won_accounts": set(), "lost_money": 0})
+            g["lost_accounts"].add(i["account"])
+    for i in items:
+        if i["theme"] in gap_rows and i["account"] in won:
+            gap_rows[i["theme"]]["won_accounts"].add(i["account"])
+    gaps = []
+    for g in gap_rows.values():
+        g["lost_money"] = sum((ws.accounts[a].get("arr") or ws.accounts[a].get("potential_arr") or 0) for a in g["lost_accounts"])
+        gaps.append({**g, "lost_accounts": sorted(g["lost_accounts"]), "won_accounts": sorted(g["won_accounts"])})
+    gaps.sort(key=lambda g: (-g["lost_money"], g["theme"]))
+    return {"accounts": acct_view, "at_risk": at_risk, "promises": promises, "poc": poc,
+            "competitors": comp_view, "blockers": blockers, "lost_gaps": gaps}
+
+
+def cmd_build(ws: WS, args) -> None:
+    good, bad, sentiment = cmd_verify(ws, args, quiet=True)
+    docs = load_docs(ws)
+    themes = load_themes(ws)
+    ranked = score_themes(good, ws.accounts, ws.weights, ws.today)
+    v = views(ws, good, sentiment, docs)
+    todo = pending(ws, docs)
+    new_names = sorted({i["theme"] for i in good} - set(themes["themes"]))
+    data = {
+        "product": ws.cfg.get("product", ""), "today": ws.today.isoformat(), "weights": ws.weights,
+        "risk_window_days": int(ws.cfg.get("risk_window_days", 120)),
+        "types": TYPES, "ranked_types": sorted(RANKED_TYPES), "stages": STAGES,
+        "accounts": ws.accounts, "account_values": account_values(ws.accounts, ws.weights),
+        "items": good, "themes": themes["themes"], "ranked": ranked, "views": v,
+        "docs": [{"id": d.id, "kind": d.kind, "date": d.date, "title": d.title, "path": d.path,
+                  "account": d.account, "sentiment": sentiment.get(d.id)} for d in docs],
+        "coverage": {"docs": len(docs), "read": len(docs) - len(todo), "unread": [d.path for d in todo],
+                     "refused": bad, "unassigned": [d.path for d in docs if not d.account],
+                     "new_theme_names": new_names},
+    }
+    save_json(ws.path("data.json"), data)
+    tmpl = (PLUGIN / "scripts" / "report_template.html").read_text(encoding="utf-8")
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    html = tmpl.replace("/*__DATA__*/null", blob).replace("__TITLE__", html_escape(ws.cfg.get("product") or "Customer voice"))
+    report = ws.root / ws.cfg.get("report", "report.html")
+    report.write_text(html, encoding="utf-8")
+    summary = ws.root / "summary.md"
+    summary.write_text(summary_md(data), encoding="utf-8")
+    out(f"Report: {report}")
+    out(f"Summary: {summary}")
+    out(f"{len(good)} items from {data['coverage']['read']} of {len(docs)} documents, {len(bad)} refused, "
+        f"{len(ranked)} ranked themes")
+    if todo:
+        out(f"Not read yet: {len(todo)} documents. Run the voice skill's read step, then build again")
+    if new_names:
+        out(f"Theme names not on the list yet: {len(new_names)}. Run themes and place them")
+
+
+def html_escape(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def money(n) -> str:
+    n = n or 0
+    if n >= 1_000_000:
+        return f"${n / 1_000_000:.1f}M"
+    if n >= 1000:
+        return f"${n / 1000:.0f}K"
+    return f"${n}"
+
+
+def summary_md(data: dict) -> str:
+    items = {i["id"]: i for i in data["items"]}
+    L = [f"# Customer voice: {data['product'] or 'summary'}", "",
+         f"As of {data['today']}. {len(data['items'])} checked items from {data['coverage']['read']} documents.", "",
+         "## Top themes", "", "| # | Theme | Score | Accounts | ARR | Pipeline | Last |", "|---|---|---|---|---|---|---|"]
+    top = data["ranked"][:10]
+    best = top[0]["score"] if top else 1
+    for n, r in enumerate(top, 1):
+        flag = f" ({round(100 * r['top_share'])}% from {r['top_account']})" if r["loud"] else ""
+        L.append(f"| {n} | {r['theme']}{flag} | {round(100 * r['score'] / best)} | {r['accounts']} | {money(r['arr'])} | {money(r['pipeline'])} | {r['last']} |")
+    v = data["views"]
+    if v["at_risk"]:
+        L += ["", "## Revenue at risk", ""]
+        for r in v["at_risk"]:
+            L.append(f"- {r['account']}: {money(r['arr'])}, renews {r['renewal']} ({r['renewal_in_days']} days); drivers: {', '.join(r['drivers']) or 'none named'}")
+    open_p = [p for p in v["promises"] if p["state"] != "kept"]
+    if open_p:
+        L += ["", "## Promises not yet kept", ""]
+        for p in sorted(open_p, key=lambda p: p["due"] or "9999"):
+            extra = ", due after renewal" if p["after_renewal"] else ""
+            slip = f", slipped from {p['first_due']}" if p["slipped"] else ""
+            L.append(f"- {p['account']}: {p['summary']} (said by {p['speaker']} on {p['date']}, due {p['due'] or 'no date'}{slip}, {p['state']}{extra})")
+    if v["lost_gaps"]:
+        L += ["", "## Gaps raised by lost and churned accounts", ""]
+        for g in v["lost_gaps"]:
+            won = f"; also raised by customers: {', '.join(g['won_accounts'])}" if g["won_accounts"] else "; no current customer raised it"
+            L.append(f"- {g['theme']}: {', '.join(g['lost_accounts'])} ({money(g['lost_money'])}){won}")
+    if v["competitors"]:
+        L += ["", "## Competitors", ""]
+        for c in v["competitors"]:
+            lost = f"; lost to them: {', '.join(c['lost_to'])}" if c["lost_to"] else ""
+            L.append(f"- {c['competitor']}: {len(c['accounts'])} accounts ({', '.join(c['accounts'])}){lost}")
+    if v["poc"]:
+        L += ["", "## POC success criteria", ""]
+        for a, cs in v["poc"].items():
+            for c in cs:
+                L.append(f"- {a}: {c['summary']} ({c['status'] or 'open'}{', due ' + c['due'] if c['due'] else ''})")
+    cov = data["coverage"]
+    if cov["refused"] or cov["unread"] or cov["unassigned"]:
+        L += ["", "## Coverage", ""]
+        if cov["unread"]:
+            L.append(f"- Not read yet: {len(cov['unread'])} documents")
+        if cov["unassigned"]:
+            L.append(f"- No account matched: {len(cov['unassigned'])} documents")
+        if cov["refused"]:
+            L.append(f"- Items refused by the quote check: {len(cov['refused'])}")
+    return "\n".join(L) + "\n"
+
+
+def cmd_status(ws: WS, args) -> None:
+    docs = load_docs(ws)
+    todo = pending(ws, docs)
+    good, bad, _ = verify(ws)
+    themes = load_themes(ws)
+    out(f"Documents: {len(docs)}, read by Claude: {len(docs) - len(todo)}, left: {len(todo)}")
+    out(f"Items: {len(good)} kept, {len(bad)} refused")
+    out(f"Themes on the list: {len(themes['themes'])}, new names to place: {len({i['theme'] for i in good} - set(themes['themes']))}")
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="voice.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ws", default=os.environ.get("VOICE_WS", "."), help="workspace folder (default: current folder)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("init")
+    p.add_argument("folder")
+    p.add_argument("--example", action="store_true")
+    p.add_argument("--force", action="store_true")
+    sub.add_parser("ingest")
+    p = sub.add_parser("todo")
+    p.add_argument("--batch", type=int, default=6)
+    p.add_argument("--words", type=int, default=6000)
+    sub.add_parser("verify")
+    sub.add_parser("themes")
+    p = sub.add_parser("review")
+    p.add_argument("action")
+    p.add_argument("a")
+    p.add_argument("b", nargs="?", default="")
+    sub.add_parser("build")
+    sub.add_parser("status")
+    args = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if args.cmd == "init":
+        return cmd_init(args)
+    ws = WS(Path(args.ws))
+    {"ingest": cmd_ingest, "todo": cmd_todo, "verify": cmd_verify, "themes": cmd_themes,
+     "review": cmd_review, "build": cmd_build, "status": cmd_status}[args.cmd](ws, args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,23 @@
+{
+  "doc_id": "2026-11-24-kesto-pricing-373f2b",
+  "doc_hash": "373f2b4c2a9c429c",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "objection",
+      "theme": "Per-alert pricing model",
+      "summary": "Cannot approve per-alert pricing because November and December volume is double the rest of the year",
+      "quote": "we cannot approve per-alert pricing. Our November and December volume is double the rest of the year.",
+      "speaker": "Ines Duarte",
+      "severity": 3
+    },
+    {
+      "type": "request",
+      "theme": "Flat annual pricing with volume bands",
+      "summary": "Wants a proposal with a flat annual fee and volume bands before the budget committee meets on December 15",
+      "quote": "Could you send a proposal with a flat annual fee and volume bands? Our budget committee meets on December 15.",
+      "speaker": "Ines Duarte",
+      "severity": 3
+    }
+  ]
+}

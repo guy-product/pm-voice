@@ -1,0 +1,77 @@
+{
+  "doc_id": "2026-11-25-quillfield-checkin-90561b",
+  "doc_hash": "90561b4ad7721bb4",
+  "sentiment": 0,
+  "items": [
+    {
+      "type": "question",
+      "theme": "SAR export in regulator format",
+      "summary": "Asks whether the SAR export in the regulator format they were told would ship in Q1 is still planned",
+      "quote": "We were told in August that an export in the regulator format would be ready in Q1. Is that still the plan?",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "SAR filing"
+    },
+    {
+      "type": "promise",
+      "theme": "SAR export in regulator format",
+      "summary": "Dana will confirm the date of the regulator-format SAR export with product",
+      "quote": "I will confirm the date with product.",
+      "speaker": "Dana",
+      "severity": 2,
+      "area": "SAR filing"
+    },
+    {
+      "type": "workaround",
+      "theme": "SAR export in regulator format",
+      "summary": "The team copies every case into the filing portal by hand, about forty minutes per SAR at around sixty SARs a month",
+      "quote": "Today my team copies every case into the filing portal by hand. It takes about forty minutes per SAR and we file around sixty a month.",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "SAR filing"
+    },
+    {
+      "type": "pain",
+      "theme": "False positives on refunds",
+      "summary": "Alert volume rose after onboarding the merchant portfolio and most new alerts are false positives on refunds",
+      "quote": "Most of the new alerts are false positives on refunds.",
+      "speaker": "Leo Brandt",
+      "severity": 2,
+      "area": "Alerts"
+    },
+    {
+      "type": "request",
+      "theme": "Self-serve threshold tuning",
+      "summary": "Wants to tune alert thresholds per merchant category themselves",
+      "quote": "We would love to tune thresholds per merchant category ourselves",
+      "speaker": "Leo Brandt",
+      "severity": 2
+    },
+    {
+      "type": "workaround",
+      "theme": "Self-serve threshold tuning",
+      "summary": "Today they open a support ticket every time a threshold needs changing",
+      "quote": "instead of opening a ticket every time",
+      "speaker": "Leo Brandt",
+      "severity": 2
+    },
+    {
+      "type": "pain",
+      "theme": "Alert times in local time zone",
+      "summary": "Alert timestamps are in UTC, so the night shift keeps misreading when things happened",
+      "quote": "the timestamps on alerts are in UTC, so my night shift keeps misreading when things happened",
+      "speaker": "Leo Brandt",
+      "severity": 2,
+      "area": "Alerts"
+    },
+    {
+      "type": "request",
+      "theme": "Group alerts by customer",
+      "summary": "Wants the queue to group alerts for the same customer, who shows up three or four times a day",
+      "quote": "can the queue group alerts for the same customer? We see the same person three or four times a day.",
+      "speaker": "Priya Natarajan",
+      "severity": 2,
+      "area": "Queue"
+    }
+  ]
+}

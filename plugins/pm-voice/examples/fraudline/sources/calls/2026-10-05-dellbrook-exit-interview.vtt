@@ -1,0 +1,15 @@
+WEBVTT
+
+NOTE Dellbrook Card exit interview, 2026-10-05. Attendees: Dana (Fraudline CSM), Ruth Kessler (Dellbrook, Fraud Director)
+
+00:00:02.000 --> 00:00:08.000
+<v Dana>Thanks for agreeing to talk. What drove the decision?
+
+00:00:09.000 --> 00:00:24.000
+<v Ruth Kessler>The false positive volume. We could not keep up, and the recurring-merchant suppression we asked for never came.
+
+00:00:25.000 --> 00:00:37.000
+<v Ruth Kessler>We are moving to Sentrix. They let us tune and suppress rules ourselves without a ticket to your team.
+
+00:00:38.000 --> 00:00:48.000
+<v Ruth Kessler>I will say the copilot summaries were good. My investigators will miss those.

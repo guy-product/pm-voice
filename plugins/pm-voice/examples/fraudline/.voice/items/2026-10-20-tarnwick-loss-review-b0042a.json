@@ -1,0 +1,43 @@
+{
+  "doc_id": "2026-10-20-tarnwick-loss-review-b0042a",
+  "doc_hash": "b0042a4452109f78",
+  "sentiment": -2,
+  "items": [
+    {
+      "type": "blocker",
+      "theme": "Direct goAML filing",
+      "summary": "Deal lost because Sentrix files straight to goAML and Fraudline does not; the customer said that decided it",
+      "quote": "Sentrix files straight to goAML, you do not, and that decided it.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "area": "Filing"
+    },
+    {
+      "type": "competitor",
+      "theme": "Direct goAML filing",
+      "summary": "Tarnwick signed with Sentrix, which files straight to goAML",
+      "quote": "Tarnwick signed with Sentrix last week.",
+      "speaker": "Rafi",
+      "severity": 3,
+      "competitor": "Sentrix"
+    },
+    {
+      "type": "objection",
+      "theme": "Per-alert pricing model",
+      "summary": "Per-alert pricing scared the customer's finance team",
+      "quote": "He also said our pricing per alert scared their finance team.",
+      "speaker": "Rafi",
+      "severity": 2,
+      "area": "Pricing"
+    },
+    {
+      "type": "praise",
+      "theme": "Corridor scoring",
+      "summary": "The corridor scoring demo landed well and was judged better than what Sentrix showed",
+      "quote": "The corridor scoring demo landed well.",
+      "speaker": "Rafi",
+      "severity": 1,
+      "area": "Scoring"
+    }
+  ]
+}

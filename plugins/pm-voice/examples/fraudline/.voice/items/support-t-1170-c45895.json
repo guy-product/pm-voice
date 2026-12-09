@@ -1,0 +1,9 @@
+{
+  "doc_id": "support-t-1170-c45895",
+  "doc_hash": "c4589502b46792b8",
+  "sentiment": -1,
+  "items": [
+    {"type": "bug", "theme": "Core sync failures", "summary": "Core sync failed on Monday and was not noticed until Tuesday afternoon", "quote": "Sync failed Monday, noticed Tuesday afternoon.", "speaker": "gail.morrow@brantis.example", "severity": 2, "area": "Core sync"},
+    {"type": "request", "theme": "Sync failure alerts", "summary": "Asks for alerts when the core sync fails so failures are caught quickly", "quote": "Please add failure alerts.", "speaker": "gail.morrow@brantis.example", "severity": 2, "area": "Core sync"}
+  ]
+}

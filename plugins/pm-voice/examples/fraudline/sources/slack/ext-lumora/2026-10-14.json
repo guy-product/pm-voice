@@ -1,0 +1,20 @@
+[
+  {
+    "type": "message",
+    "user": "U03ZOE",
+    "text": "Heads up: new-account onboarding rule is flagging almost every first-week transfer. 140 alerts today, nearly all fine.",
+    "ts": "1791964800.000001"
+  },
+  {
+    "type": "message",
+    "user": "U01NOA",
+    "text": "Thanks Zoe, looking at the rule thresholds now.",
+    "ts": "1791965400.000002"
+  },
+  {
+    "type": "message",
+    "user": "U03ZOE",
+    "text": "Ideally we could tune that threshold ourselves for new accounts instead of waiting on you.",
+    "ts": "1791966000.000003"
+  }
+]
