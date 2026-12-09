@@ -101,6 +101,13 @@ class TestReaders(Workspace):
         self.assertEqual(d.turns[0].speaker, "Ana Customer")
         self.assertEqual(d.turns[0].text, "We need an API for real time.")
 
+    def test_unresolved_workspace_path(self):
+        p = self.tmp / "unresolved"
+        p.mkdir()
+        (p / "a.txt").write_text("Title: X\nDate: 2026-11-01\n\nAna: We need an audit log export.\n", encoding="utf-8")
+        docs, skipped = collect(self.tmp / "mail" / "..", [{"path": "unresolved"}])
+        self.assertEqual([d.path for d in docs], ["unresolved/a.txt"])
+
     def test_same_text_twice_counts_once(self):
         p = self.tmp / "dupe"
         p.mkdir()
