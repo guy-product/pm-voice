@@ -30,7 +30,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from voice_sources import Doc, collect  # noqa: E402
+from voice_sources import Doc, by_type, collect  # noqa: E402
 from voice_score import (  # noqa: E402
     CUSTOMER_TYPES, FACTORS, GAP_TYPES, RANKED_TYPES, STAGES, TYPES, apply_weigh_on, find_quote, merged_weights, norm,
     score_themes, account_values,
@@ -61,6 +61,8 @@ class WS:
             die(f"no {CONFIG} in {self.root}. Run: voice.py init <folder>, or the voice skill's setup")
         self.cfg = json.loads(cfg.read_text(encoding="utf-8"))
         self.state = self.root / STATE
+        self.report = self.root / self.cfg.get("report", "report.html")
+        self.summary = self.root / "summary.md"
         (self.state / "items").mkdir(parents=True, exist_ok=True)
         (self.state / "docs").mkdir(parents=True, exist_ok=True)
         self.weigh_on = self.cfg.get("weigh_on")
@@ -253,7 +255,9 @@ def doc_text_file(doc: Doc, ws: WS) -> str:
 def cmd_ingest(ws: WS, args) -> None:
     sources = [s for s in ws.cfg.get("sources", [{"path": "sources"}]) if s.get("path")]
     read = {p.stem: read_items_file(p).get("doc_hash") for p in ws.path("items").glob("*.json")}
-    docs, skipped = collect(ws.root, sources, lambda d: match_account(d, ws)[0], read)
+    other: list[str] = []
+    docs, skipped = collect(ws.root, sources, lambda d: match_account(d, ws)[0], read, other, (ws.report, ws.summary))
+    save_json(ws.path("other_files.json"), sorted(other))
     for d in docs:
         d.account, d.account_how = match_account(d, ws)
     docs.sort(key=lambda d: (d.date, d.path))
@@ -287,6 +291,7 @@ def cmd_ingest(ws: WS, args) -> None:
     show_account_problems(ws)
     for s in skipped:
         out(f"  skipped: {s}")
+    show_other_files(by_type(other))
     todo = pending(ws, docs)
     out(f"Left for Claude to read: {len(todo)} of {len(docs)}")
 
@@ -302,6 +307,22 @@ def show_undated(docs: list[Doc]) -> None:
         why = f"the date {raw!r} is not YYYY-MM-DD" if raw else "it gives no date"
         got = f"{ds[0].date} from the file name is used" if ds[0].date else "it stays undated and never loses weight with age"
         out(f"  date not read: {path}{f' ({len(ds)} entries)' if len(ds) > 1 else ''}: {why}, so {got}")
+
+
+def show_other_files(types: dict[str, list[str]]) -> None:
+    """One line per file type ingest does not read, however many files it has."""
+    for ext, paths in types.items():
+        what = f"{len(paths)} {'' if ext == 'no extension' else ext + ' '}file{'' if len(paths) == 1 else 's'}"
+        what += " with no extension" if ext == "no extension" else ""
+        more = f" and {len(paths) - 3} more" if len(paths) > 3 else ""
+        out(f"  skipped: {what}, a type ingest does not read: {', '.join(paths[:3])}{more}")
+    if types:
+        out("  None of these files is counted. Export their text to .txt or .md, put that in the source folder in their place, then run ingest again")
+
+
+def load_other_files(ws: WS) -> dict[str, list[str]]:
+    p = ws.path("other_files.json")  # missing when an older version ran the last ingest
+    return by_type(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else {}
 
 
 def show_account_problems(ws: WS) -> None:
@@ -869,18 +890,17 @@ def cmd_build(ws: WS, args) -> None:
         "coverage": {"docs": len(docs), "read": len(docs) - len(todo), "unread": [d.path for d in todo],
                      "refused": bad, "unassigned": [d.path for d in docs if not d.account],
                      "undated": [d.path for d in docs if not d.date], "account_problems": ws.account_problems,
+                     "other_files": load_other_files(ws),
                      "old_readings": old_readings(ws, docs), "new_theme_names": new_names},
     }
     save_json(ws.path("data.json"), data)
     tmpl = (PLUGIN / "scripts" / "report_template.html").read_text(encoding="utf-8")
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = tmpl.replace("/*__DATA__*/null", blob).replace("__TITLE__", html_escape(ws.cfg.get("product") or "Customer voice"))
-    report = ws.root / ws.cfg.get("report", "report.html")
-    report.write_text(html, encoding="utf-8")
-    summary = ws.root / "summary.md"
-    summary.write_text(summary_md(data), encoding="utf-8")
-    out(f"Report: {report}")
-    out(f"Summary: {summary}")
+    ws.report.write_text(html, encoding="utf-8")
+    ws.summary.write_text(summary_md(data), encoding="utf-8")
+    out(f"Report: {ws.report}")
+    out(f"Summary: {ws.summary}")
     out(f"{len(good)} items from {data['coverage']['read']} of {len(docs)} documents, {len(bad)} refused, "
         f"{len(ranked)} ranked themes")
     if todo:
@@ -889,6 +909,7 @@ def cmd_build(ws: WS, args) -> None:
         out(f"Theme names not on the list yet: {len(new_names)}. Run themes and place them")
     show_undated(docs)
     show_account_problems(ws)
+    show_other_files(data["coverage"]["other_files"])
     acc = ws.root / ws.cfg.get("accounts_file", "accounts.csv")
     if acc.exists() and acc.stat().st_mtime > ws.path("docs.jsonl").stat().st_mtime:
         out(f"{acc.name} changed after the last ingest, which matches documents to accounts. Run ingest, then build again")
@@ -949,7 +970,7 @@ def summary_md(data: dict) -> str:
             for c in cs:
                 L.append(f"- {a}: {c['summary']} ({c['status'] or 'open'}{', due ' + c['due'] if c['due'] else ''})")
     cov = data["coverage"]
-    if cov["refused"] or cov["unread"] or cov["unassigned"] or cov["undated"] or cov["account_problems"]:
+    if cov["refused"] or cov["unread"] or cov["unassigned"] or cov["undated"] or cov["account_problems"] or cov["other_files"]:
         L += ["", "## Coverage", ""]
         if cov["unread"]:
             L.append(f"- Not read yet: {len(cov['unread'])} documents")
@@ -959,6 +980,10 @@ def summary_md(data: dict) -> str:
             L.append(f"- No date read, so never faded with age: {len(cov['undated'])} documents")
         if cov["account_problems"]:
             L.append(f"- Values in the accounts file that could not be read: {len(cov['account_problems'])}")
+        if cov["other_files"]:
+            types = cov["other_files"]
+            L.append(f"- Files of a type ingest does not read, so not counted: {sum(map(len, types.values()))} "
+                     f"({', '.join(f'{len(p)} {ext}' for ext, p in types.items())})")
         if cov["refused"]:
             L.append(f"- Items refused by the quote check: {len(cov['refused'])}")
     return "\n".join(L) + "\n"
