@@ -79,7 +79,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
    ```
 
    `kind` is `call`, `email`, `slack`, `ticket` or `note`. For Slack the title is the channel alone, `#channel-name`: it matches the document to its account. The addresses tell your team from the customer. For emails and tickets one entry per message or comment, with the sender as speaker. Copy text exactly as the tool returns it: the quote check compares against these files.
-3. Set each connector's `since` to today. Run `voice.py ingest` and show its output, with every `skipped`, `check`, `date not read` and `accounts file` line. Files of a type it does not read are not counted: tell the user which, and ask for their text as `.txt` or `.md` in place of the originals.
+3. Set each connector's `since` to today. Run `voice.py ingest` and show its output, with every `skipped`, `check`, `date not read` and `accounts file` line. Files of a type it does not read are not counted: tell the user which, and ask for their text as `.txt` or `.md` in place of the originals. Files inside a Slack export are not counted either: offer to move them to another folder under `sources/`.
 4. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then run `voice.py ingest` again: accounts are matched only there.
 
 ## C. Read
@@ -99,7 +99,7 @@ The theme list keeps names stable between runs, so the same need is counted as o
 ## E. Build
 
 1. Run `voice.py build`. It writes `report.html` and `summary.md` in the workspace.
-2. Reply with the top 5 themes from `summary.md` (theme, accounts, ARR, pipeline), then the open promises, revenue at risk and lost-deal gaps, each one line, then the report path. Say how many items the quote check refused and how many documents are unread or unassigned, and how many files are of a type ingest does not read.
+2. Reply with the top 5 themes from `summary.md` (theme, accounts, ARR, pipeline), then the open promises, revenue at risk and lost-deal gaps, each one line, then the report path. Say how many items the quote check refused and how many documents are unread or unassigned, and how many files ingest left out and why.
 3. Point out a theme marked "one loud account" before the user acts on it.
 
 ## F. Answer from the data

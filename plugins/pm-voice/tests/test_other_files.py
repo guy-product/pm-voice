@@ -43,8 +43,8 @@ class TestOtherFiles(SmallWorkspace):
         self.raw("d.png")
         self.ingest()
         data = self.build()
-        self.assertEqual(data["coverage"]["other_files"],
-                         {".pdf": ["sources/b.pdf", "sources/c.pdf"], ".png": ["sources/d.png"]})
+        self.assertEqual([(g["ext"], g["paths"]) for g in data["coverage"]["other_files"]],
+                         [(".pdf", ["sources/b.pdf", "sources/c.pdf"]), (".png", ["sources/d.png"])])
         self.assertIn("## Coverage", self.summary)
         self.assertIn("- Files of a type ingest does not read, so not counted: 3 (2 .pdf, 1 .png)", self.summary)
         self.assertIn("skipped: 2 .pdf files", self.said)
@@ -55,14 +55,14 @@ class TestOtherFiles(SmallWorkspace):
         self.ingest()
         (self.ws / "sources" / "b.pdf").unlink()
         self.assertEqual(self.skips(self.ingest()), [])
-        self.assertEqual(self.build()["coverage"]["other_files"], {})
+        self.assertEqual(self.build()["coverage"]["other_files"], [])
         self.assertNotIn("does not read", self.summary)
 
     def test_a_workspace_ingested_by_an_older_version_still_builds(self):
         self.source("a.txt", CALL)
         self.ingest()
         (self.ws / ".voice" / "other_files.json").unlink()
-        self.assertEqual(self.build()["coverage"]["other_files"], {})
+        self.assertEqual(self.build()["coverage"]["other_files"], [])
 
     def test_files_that_are_no_source_stay_silent(self):  # control
         self.source("a.txt", CALL)
@@ -104,6 +104,56 @@ class TestOtherFiles(SmallWorkspace):
         self.assertIn("Read 1 documents", said)
         self.assertEqual(self.skips(said), ["skipped: 1 .pdf file, a type ingest does not read: sources/slack/ext/files/plan.pdf"])
 
+    def slack(self) -> None:
+        self.source("slack/channels.json", [])
+        self.source("slack/ext/2026-12-01.json", [{"user": "U1", "text": "We need SSO", "ts": "1"}])
+
+    def test_a_readable_file_inside_a_slack_export_is_named_and_counted(self):
+        self.slack()
+        for name in ("call.txt", "ext/notes.txt", "ext/files/mail.eml", "ext/old/2026-11-01.json", "call.json"):
+            self.source(f"slack/{name}", CALL)
+        self.raw("slack/ext/plan.pdf")
+        said = self.ingest()
+        self.assertIn("Read 1 documents", said)
+        self.assertEqual(self.skips(said), [
+            "skipped: 1 .pdf file, a type ingest does not read: sources/slack/ext/plan.pdf",
+            "skipped: 2 .json files, inside a Slack export, not read: sources/slack/call.json, sources/slack/ext/old/2026-11-01.json",
+            "skipped: 2 .txt files, inside a Slack export, not read: sources/slack/call.txt, sources/slack/ext/notes.txt",
+            "skipped: 1 .eml file, inside a Slack export, not read: sources/slack/ext/files/mail.eml"])
+        self.assertIn("Move them out of the Slack export", said)
+        self.build()
+        self.assertIn("- Files of a type ingest does not read, so not counted: 1 (1 .pdf)", self.summary)
+        self.assertIn("- Files inside a Slack export, not read: 5 (2 .json, 2 .txt, 1 .eml)", self.summary)
+        self.assertIn("skipped: 2 .txt files, inside a Slack export", self.said)
+
+    def test_slacks_own_files_stay_silent(self):  # control
+        self.slack()
+        for name in ("users", "groups", "dms", "mpims", "integration_logs", "canvases", "lists", "huddle_transcripts"):
+            self.source(f"slack/{name}.json", [])
+        said = self.ingest()
+        self.assertIn("Read 1 documents", said)
+        self.assertEqual(self.skips(said), [])
+        self.assertEqual(self.build()["coverage"]["other_files"], [])
+
+    def test_a_slack_day_with_no_message_from_a_person_is_named_and_counted(self):
+        self.slack()
+        self.source("slack/ext/2026-12-02.json", [{"subtype": "channel_join", "user": "U1", "text": "joined"}])
+        self.source("slack/ext/2026-12-03.json", [{"subtype": "bot_message", "text": "Ticket opened"}])
+        said = self.ingest()
+        self.assertEqual(self.skips(said), ["skipped: 2 .json files, a Slack day with only join, leave or bot messages: "
+                                            "sources/slack/ext/2026-12-02.json, sources/slack/ext/2026-12-03.json"])
+        self.assertNotIn("Export their text", said)
+        self.build()
+        self.assertIn("- Slack days with only join, leave or bot messages, so not counted: 2 (2 .json)", self.summary)
+
+    def test_a_folder_with_its_own_entry_inside_a_slack_export_is_not_named(self):  # control
+        self.slack()
+        self.source("slack/calls/a.txt", CALL)
+        self.config(sources=[{"path": "sources"}, {"path": "sources/slack/calls"}])
+        said = self.ingest()
+        self.assertIn("Read 2 documents", said)
+        self.assertEqual(self.skips(said), [])
+
     def test_a_readable_file_with_nothing_in_it_keeps_its_own_line(self):  # control
         self.source("empty.txt", "")
         self.assertEqual(self.skips(self.ingest()), ["skipped: sources/empty.txt: no readable text"])
@@ -121,6 +171,11 @@ class TestOtherFiles(SmallWorkspace):
         shown = self.coverage_tab()
         self.assertIn("Files of a type ingest does not read, so not counted (2: 1 .pdf, 1 .png)", shown)
         self.assertIn("sources/d.png", shown)
+        self.slack()
+        self.source("slack/ext/notes.txt", CALL)
+        self.ingest()
+        self.build()
+        self.assertIn("Files inside a Slack export, not read (1: 1 .txt)", self.coverage_tab())
         self.assertIn("&lt;i&gt;.pdf" if os.name != "nt" else "b&amp;i.pdf", shown)
 
     def coverage_tab(self) -> str:

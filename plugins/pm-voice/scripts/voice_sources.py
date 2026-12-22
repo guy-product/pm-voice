@@ -451,7 +451,7 @@ def is_slack_export(d: Path) -> bool:
     return (d / "channels.json").exists() or (d / "users.json").exists() and any(p.is_dir() for p in d.iterdir())
 
 
-def read_slack(root: Path, base: Path, skipped: list[str]) -> list[Doc]:
+def read_slack(root: Path, base: Path, skipped: list[str], other: list) -> list[Doc]:
     users = {}
     if (root / "users.json").exists():
         try:
@@ -473,6 +473,8 @@ def read_slack(root: Path, base: Path, skipped: list[str]) -> list[Doc]:
                 continue
             if doc:
                 docs.append(doc)
+            else:
+                other.append(("no_words", rel_path(day, base)))
     return docs
 
 
@@ -605,6 +607,15 @@ def read_file(path: Path, base: Path, kind: str | None, skipped: list[str], conn
 
 
 NO_SOURCE = {"thumbs.db", "desktop.ini"}
+# the lists Slack puts next to the channel folders of an export
+SLACK_OWN = {f"{n}.json" for n in ("users", "org_users", "external_users", "channels", "groups", "dms", "mpims", "integration_logs",
+                                   "canvases", "lists", "files", "huddle_transcripts", "workflows", "teams")}
+# why a file of the sources is not counted, and the words ingest, the summary and the report use for it
+LEFT_OUT = {
+    "type": ("a type ingest does not read", "Files of a type ingest does not read, so not counted"),
+    "slack": ("inside a Slack export, not read", "Files inside a Slack export, not read"),
+    "no_words": ("a Slack day with only join, leave or bot messages", "Slack days with only join, leave or bot messages, so not counted"),
+}
 
 
 def no_source(p: Path) -> bool:
@@ -623,25 +634,28 @@ def is_text(path: Path) -> bool:
     return True
 
 
-def other_files_in(root: Path, others: set[Path]) -> list[Path]:
-    """Every file of a type no reader takes under a folder that one reader takes whole."""
+def beside_slack(root: Path, others: set[Path], depth: int = 0) -> list[tuple[str, Path]]:
+    """Every file in a Slack export that read_slack does not open and Slack did not write, with why it is left out."""
     found = []
     for p in sorted(root.iterdir()):
-        if no_source(p) or p.resolve() in others:
+        ext = p.suffix.lower()
+        if no_source(p) or p.resolve() in others or depth == 0 and p.name.lower() in SLACK_OWN:
             continue
         if p.is_dir():
-            found += other_files_in(p, others)
-        elif p.suffix.lower() not in KIND_BY_EXT:
-            found.append(p)
+            found += beside_slack(p, others, depth + 1)
+        elif depth != 1 or ext != ".json":  # a channel folder's own .json files are its days
+            found.append(("slack" if ext in KIND_BY_EXT else "type", p))
     return found
 
 
-def by_type(paths: list[str]) -> dict[str, list[str]]:
-    """The files by extension, the most frequent first."""
-    types: dict[str, list[str]] = {}
-    for p in sorted(paths):
-        types.setdefault(Path(p).suffix.lower() or "no extension", []).append(p)
-    return dict(sorted(types.items(), key=lambda t: (-len(t[1]), t[0])))
+def by_type(other: list) -> list[dict]:
+    """The files left out by reason and extension, the most frequent first."""
+    groups: dict[tuple[str, str], list[str]] = {}
+    for why, p in sorted(map(tuple, other)):
+        groups.setdefault((why, Path(p).suffix.lower() or "no extension"), []).append(p)
+    order = list(LEFT_OUT)
+    return [{"why": why, "ext": ext, "paths": paths} for (why, ext), paths in
+            sorted(groups.items(), key=lambda g: (order.index(g[0][0]), -len(g[1]), g[0][1]))]
 
 
 def settle_ids(docs: list[Doc], read: dict) -> None:
@@ -662,9 +676,9 @@ def settle_ids(docs: list[Doc], read: dict) -> None:
 
 
 def collect(base: Path, sources: list[dict], account_of=None, read: dict | None = None,
-            other: list[str] | None = None, own: tuple[Path, ...] = ()) -> tuple[list[Doc], list[str]]:
+            other: list | None = None, own: tuple[Path, ...] = ()) -> tuple[list[Doc], list[str]]:
     """account_of(doc) names the account a document belongs to, so the same text sent by two accounts counts for both.
-    other: takes the path of every file of a type ingest does not read. own: the files build writes, never a source."""
+    other: takes (why, path) for every file left out, why a key of LEFT_OUT. own: the files build writes, never a source."""
     other = [] if other is None else other
     mine = {p.resolve() for p in own}
     docs: list[Doc] = []
@@ -686,11 +700,11 @@ def collect(base: Path, sources: list[dict], account_of=None, read: dict | None 
         while stack:
             d = stack.pop()
             if d.is_dir() and is_slack_export(d):
-                for doc in read_slack(d, base, skipped):
+                for doc in read_slack(d, base, skipped, other):
                     if src.get("connector"):
                         doc.connector = src["connector"]
                     docs.append(finish(doc, f"{doc.title.lstrip('#')}-{doc.date}"))
-                other += [rel_path(p, base) for p in other_files_in(d, others)]
+                other += [(why, rel_path(p, base)) for why, p in beside_slack(d, others | mine)]
                 continue
             if d.is_file():
                 files = [d]
@@ -706,7 +720,7 @@ def collect(base: Path, sources: list[dict], account_of=None, read: dict | None 
                 try:
                     # a folder with a kind reads plain text of any extension
                     if p.suffix.lower() not in KIND_BY_EXT and not (kind and is_text(p)):
-                        other.append(rel_path(p, base))
+                        other.append(("type", rel_path(p, base)))
                         continue
                     got = read_file(p, base, kind, skipped, src.get("connector", ""))
                 except Exception as e:  # one bad file never stops the run

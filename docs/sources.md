@@ -13,7 +13,11 @@ Connectors: the setup offers each one your session has (call recorders, Slack, G
 
 Ingest names everything it could not read: files of any other type, files and messages it skipped, dates it could not read, and values in the accounts file it left out. A document with no date never loses weight with age.
 
-Files of any other type, such as `.pdf`, `.docx`, `.png` and `.jpg`, are not read and not counted. Ingest names them by type with a count, and the summary and the report's Coverage tab count them. To include one, export or copy its text into a `.txt` or `.md` file, put that in the same folder in place of the original, and run ingest again. A folder whose source entry has a `kind` also reads plain text files with any other extension. Hidden files and system files such as `Thumbs.db` are ignored without a message.
+Files of any other type, such as `.pdf`, `.docx`, `.png` and `.jpg`, are not read and not counted. Ingest names them by type with a count, and the summary and the report's Coverage tab count them. To include one, export or copy its text into a `.txt` or `.md` file, put that in the same folder in place of the original, and run ingest again. A folder whose source entry has a `kind` also reads plain text files with any other extension.
+
+A Slack export folder is read for its channel days only. Any other file put inside it is named as "inside a Slack export, not read" and counted the same way: move it to another folder under `sources/`. Days that hold only join, leave or bot messages are named and counted too. Slack's own lists, such as `users.json` and `integration_logs.json`, are not.
+
+Hidden files and system files such as `Thumbs.db` are ignored without a message.
 
 ## Matching documents to accounts
 

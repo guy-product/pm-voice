@@ -30,7 +30,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from voice_sources import Doc, by_type, collect  # noqa: E402
+from voice_sources import LEFT_OUT, Doc, by_type, collect  # noqa: E402
 from voice_score import (  # noqa: E402
     CUSTOMER_TYPES, FACTORS, GAP_TYPES, RANKED_TYPES, STAGES, TYPES, apply_weigh_on, find_quote, merged_weights, norm,
     score_themes, account_values,
@@ -255,7 +255,7 @@ def doc_text_file(doc: Doc, ws: WS) -> str:
 def cmd_ingest(ws: WS, args) -> None:
     sources = [s for s in ws.cfg.get("sources", [{"path": "sources"}]) if s.get("path")]
     read = {p.stem: read_items_file(p).get("doc_hash") for p in ws.path("items").glob("*.json")}
-    other: list[str] = []
+    other: list[tuple[str, str]] = []
     docs, skipped = collect(ws.root, sources, lambda d: match_account(d, ws)[0], read, other, (ws.report, ws.summary))
     save_json(ws.path("other_files.json"), sorted(other))
     for d in docs:
@@ -309,20 +309,24 @@ def show_undated(docs: list[Doc]) -> None:
         out(f"  date not read: {path}{f' ({len(ds)} entries)' if len(ds) > 1 else ''}: {why}, so {got}")
 
 
-def show_other_files(types: dict[str, list[str]]) -> None:
-    """One line per file type ingest does not read, however many files it has."""
-    for ext, paths in types.items():
+def show_other_files(groups: list[dict]) -> None:
+    """One line per reason and file type, however many files it has."""
+    for g in groups:
+        ext, paths = g["ext"], g["paths"]
         what = f"{len(paths)} {'' if ext == 'no extension' else ext + ' '}file{'' if len(paths) == 1 else 's'}"
         what += " with no extension" if ext == "no extension" else ""
         more = f" and {len(paths) - 3} more" if len(paths) > 3 else ""
-        out(f"  skipped: {what}, a type ingest does not read: {', '.join(paths[:3])}{more}")
-    if types:
-        out("  None of these files is counted. Export their text to .txt or .md, put that in the source folder in their place, then run ingest again")
+        out(f"  skipped: {what}, {LEFT_OUT[g['why']][0]}: {', '.join(paths[:3])}{more}")
+    whys = {g["why"] for g in groups}
+    if "type" in whys:
+        out("  Files of a type ingest does not read are not counted. Export their text to .txt or .md, put that in the source folder in their place, then run ingest again")
+    if "slack" in whys:
+        out("  Files put inside a Slack export are not counted. Move them out of the Slack export to another folder under the sources, then run ingest again")
 
 
-def load_other_files(ws: WS) -> dict[str, list[str]]:
+def load_other_files(ws: WS) -> list[dict]:
     p = ws.path("other_files.json")  # missing when an older version ran the last ingest
-    return by_type(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else {}
+    return by_type(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else []
 
 
 def show_account_problems(ws: WS) -> None:
@@ -885,6 +889,7 @@ def cmd_build(ws: WS, args) -> None:
         "types": TYPES, "ranked_types": sorted(RANKED_TYPES), "gap_types": sorted(GAP_TYPES), "stages": STAGES,
         "accounts": ws.accounts, "account_values": account_values(ws.accounts, ws.weights),
         "items": good, "themes": themes["themes"], "ranked": ranked, "views": v,
+        "left_out": {why: title for why, (_, title) in LEFT_OUT.items()},
         "docs": [{"id": d.id, "kind": d.kind, "date": d.date, "title": d.title, "path": d.path,
                   "account": d.account, "sentiment": sentiment.get(d.id)} for d in docs],
         "coverage": {"docs": len(docs), "read": len(docs) - len(todo), "unread": [d.path for d in todo],
@@ -980,10 +985,11 @@ def summary_md(data: dict) -> str:
             L.append(f"- No date read, so never faded with age: {len(cov['undated'])} documents")
         if cov["account_problems"]:
             L.append(f"- Values in the accounts file that could not be read: {len(cov['account_problems'])}")
-        if cov["other_files"]:
-            types = cov["other_files"]
-            L.append(f"- Files of a type ingest does not read, so not counted: {sum(map(len, types.values()))} "
-                     f"({', '.join(f'{len(p)} {ext}' for ext, p in types.items())})")
+        for why, (_, title) in LEFT_OUT.items():
+            groups = [g for g in cov["other_files"] if g["why"] == why]
+            if groups:
+                kinds = ", ".join(str(len(g["paths"])) + " " + g["ext"] for g in groups)
+                L.append(f"- {title}: {sum(len(g['paths']) for g in groups)} ({kinds})")
         if cov["refused"]:
             L.append(f"- Items refused by the quote check: {len(cov['refused'])}")
     return "\n".join(L) + "\n"
