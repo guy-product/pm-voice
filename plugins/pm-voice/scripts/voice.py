@@ -715,26 +715,34 @@ def views(ws: WS, items: list[dict], sentiment: dict, docs: list[Doc]) -> dict:
                             "churn_signals": v["churn_signals"], "drivers": drivers})
     at_risk.sort(key=lambda x: (x["renewal_in_days"], -x["arr"]))
     # Promises: one row per account and theme. The first commitment sets the date the customer heard;
-    # a later statement with a later date means the promise slipped.
+    # a later statement with a later date means the promise slipped. The latest dated statement decides whether it
+    # is kept; one with no date or from the same day could be newer, so unless it is kept too the row stays open.
+    def is_kept(i: dict) -> bool:
+        return i["status"] in ("kept", "done", "met", "shipped")
+
     groups = {}
     for i in sorted((i for i in items if i["type"] == "promise"), key=lambda i: (i["date"], i["id"])):
         groups.setdefault((i["account"], i["theme"]), []).append(i)
     promises = []
     for (acct, theme), its in groups.items():
-        first, last = its[0], its[-1]
-        dated = [i for i in its if i["due"]]
+        kept = all(is_kept(i) for i in its if i["date"] in ("", its[-1]["date"]))
+        settled = max((i["date"] for i in its if is_kept(i)), default="")
+        # an open row tells what is still owed, not what an earlier kept statement closed
+        told = its if kept else [i for i in its if not is_kept(i) and (not i["date"] or i["date"] >= settled)]
+        first, last = told[0], told[-1]
+        dated = [i for i in told if i["due"]]
         first_due = dated[0]["due"] if dated else ""
         due = dated[-1]["due"] if dated else ""
         r = ws.accounts.get(acct, {})
         state = "open"
-        if any(i["status"] in ("kept", "done", "met", "shipped") for i in its):
+        if kept:
             state = "kept"
         elif due and due < today.isoformat():
             state = "overdue"
         promises.append({
-            "id": last["id"], "ids": [i["id"] for i in its], "account": acct, "theme": theme,
+            "id": its[-1]["id"], "ids": [i["id"] for i in its], "account": acct, "theme": theme,
             "speaker": first["speaker"], "date": first["date"], "due": due, "first_due": first_due,
-            "summary": first["summary"], "latest": last["summary"] if len(its) > 1 else "",
+            "summary": first["summary"], "latest": last["summary"] if len(told) > 1 else "",
             "slipped": bool(first_due and due and due > first_due), "times": len(its), "state": state,
             "after_renewal": bool(due and r.get("renewal") and due > r["renewal"] and r.get("stage") == "customer"),
         })

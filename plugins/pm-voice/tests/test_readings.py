@@ -179,6 +179,47 @@ class TestViews(SmallWorkspace):
         self.assertNotIn("lost to them", self.summary)
         self.assertIn("- Deputy: 1 accounts (Acme)\n", self.summary)
 
+    def promises(self, *said) -> dict:
+        """One promise per (date, status, due), all in one theme; returns the row."""
+        self.config(vendor={"name": "", "domains": [], "people": ["Dan"]})
+        self.accounts("Acme,customer,1,100,,,,,,,")
+        for n, (day, status, due) in enumerate(said):
+            self.source(f"p{n}.txt", f"Account: Acme\n{f'Date: {day}' if day else 'Title: x'}\n\nDan: This is promise number {n} to you.\n")
+            self.ingest()
+            self.read(f"p{n}.txt", item(f"This is promise number {n}", "SSO", "promise", summary=f"promise {n}", status=status, due=due))
+        rows = self.build()["views"]["promises"]
+        self.assertEqual(len(rows), 1)
+        return rows[0]
+
+    def test_a_later_promise_is_not_hidden_by_a_kept_one(self):  # u06-N04
+        p = self.promises(("2026-08-01", "kept", "2026-08-30"), ("2026-11-01", "", "2027-01-20"))
+        self.assertEqual((p["state"], p["due"], p["summary"], p["slipped"], len(p["ids"])), ("open", "2027-01-20", "promise 1", False, 2))
+        self.assertIn("- Acme: promise 1 (said by Dan on 2026-11-01, due 2027-01-20, open)", self.summary)
+
+    def test_a_later_promise_past_its_date_is_overdue(self):  # u06-N04
+        self.assertEqual(self.promises(("2026-08-01", "kept", ""), ("2026-11-01", "", "2026-12-05"))["state"], "overdue")
+
+    def test_a_kept_promise_does_not_lend_its_date(self):  # u06-N04
+        p = self.promises(("2026-08-01", "kept", "2026-08-30"), ("2026-11-01", "", ""))
+        self.assertEqual((p["state"], p["due"]), ("open", ""))
+
+    def test_undated_and_same_day_promises_stay_open(self):  # u06-N04
+        self.assertEqual(self.promises(("", "", ""), ("2026-11-01", "kept", ""))["state"], "open")
+
+    def test_same_day_promises_stay_open(self):  # u06-N04
+        self.assertEqual(self.promises(("2026-11-01", "", ""), ("2026-11-01", "kept", ""))["state"], "open")
+
+    def test_an_undated_kept_does_not_close_a_dated_promise(self):  # u06-N04
+        self.assertEqual(self.promises(("", "kept", ""), ("2026-11-01", "", ""))["state"], "open")
+
+    def test_a_promise_kept_last_is_kept(self):  # u06-N04 control
+        p = self.promises(("2026-08-01", "", "2026-08-30"), ("2026-11-01", "shipped", ""))
+        self.assertEqual((p["state"], p["due"], p["summary"]), ("kept", "2026-08-30", "promise 0"))
+        self.assertNotIn("Promises not yet kept", self.summary)
+
+    def test_a_single_undated_kept_promise_is_kept(self):  # u06-N04 control
+        self.assertEqual(self.promises(("", "kept", ""))["state"], "kept")
+
     def test_small_scores_keep_their_order(self):  # u06-M13
         w = merged_weights({"half_life_days": 30})
         one = {"account": "A", "severity": 2, "kind": "call", "type": "request"}

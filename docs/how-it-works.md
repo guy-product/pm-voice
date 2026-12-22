@@ -34,7 +34,7 @@ ARR share is the account's ARR, or potential ARR for POCs and prospects, over th
 
 - Themes: ranked, with every quote behind each one and a button that copies the evidence as Markdown for a PRD
 - Accounts: stage, money, renewal, sentiment trend, top themes
-- Promises: one row per account and theme; slipped dates, overdue, due after renewal
+- Promises: one row per account and theme; slipped dates, overdue, due after renewal. The latest dated statement decides whether it is kept. A promise with no date, or made the same day as the kept one, stays open
 - POCs: success criteria with the latest status, blockers, competitors in play
 - Competitors: accounts, customer ARR and pipeline where each is named, and the lost and churned accounts that named it, which does not prove it won them
 - Lost deals: gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed
