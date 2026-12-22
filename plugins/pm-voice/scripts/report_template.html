@@ -358,6 +358,12 @@ function renderKPIs() {
     [`${open + overdue}`, `open promises${overdue ? `, ${overdue} overdue` : ""}`]].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
 }
 
+function weighNote() {
+  const on = DATA.weigh_on, off = ["revenue", "tier", "stage", "recency", "severity", "channel"].filter(f => !on.includes(f));
+  const fixed = [...(on.includes("channel") ? ["channel"] : []), ...(on.length ? ["item type"] : [])];
+  return [off.length ? `Not weighed: ${off.join(", ")}. Change it with "change my weights" in Claude Code.` : "",
+          fixed.length ? `No slider: ${fixed.join(", ")}. Change these weights in voice.config.json, then build again.` : ""].filter(Boolean).join(" ");
+}
 function renderSliders() {
   const S = [["revenue", "Revenue", 0, 5, 0.5], ["tier", "Tier", 0, 5, 0.5], ["half_life_days", "Half-life in days (0 = never fades)", 0, 365, 15],
              ["severity", "Severity", 0, 5, 0.5], ["depth", "Repeats from one account", 0, 1, 0.05], ["relayed", "Points your team relayed", 0, 1, 0.05]];
@@ -365,8 +371,7 @@ function renderSliders() {
   const on = new Set(DATA.weigh_on);
   const S2 = S.filter(([k]) => !factor[k] || on.has(factor[k]));
   const st = on.has("stage") ? DATA.stages.map(s => [s, `Stage: ${s}`, 0, 2, 0.05]) : [];
-  const off = ["revenue", "tier", "stage", "recency", "severity", "channel"].filter(f => !on.has(f));
-  $("#weighnote").textContent = off.length ? `Not weighed: ${off.join(", ")}. Change it with "change my weights" in Claude Code.` : "";
+  $("#weighnote").textContent = weighNote();
   $("#sliders").innerHTML = S2.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-${k}">${W[k]}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W[k]}" data-k="${k}"></label>`).join("")
     + st.map(([k, l, a, b, s]) => `<label>${l} <span class="v" id="v-s-${k}">${W.stage[k] ?? 1}</span><input type="range" min="${a}" max="${b}" step="${s}" value="${W.stage[k] ?? 1}" data-s="${k}"></label>`).join("");
   $("#sliders").querySelectorAll("input").forEach(inp => inp.oninput = () => {

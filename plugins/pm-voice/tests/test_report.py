@@ -13,13 +13,28 @@ from helpers import SmallWorkspace, voice
 class TestReportFilters(SmallWorkspace):
     """The report's own script, run in node with a stand-in page."""
 
-    def view(self, tab: str, **state) -> str:
+    def run_js(self, tail: str) -> str:
         html = (self.ws / "report.html").read_text(encoding="utf-8")
         script = html.split("<script>", 1)[1].split("</script>", 1)[0]
-        sets = "".join(f"state.{k} = {'new Set(' + json.dumps(v) + ')' if k == 'stage' else json.dumps(v)};\n" for k, v in state.items())
         js = self.tmp / "view.js"
-        js.write_text("const document = undefined;\n" + script + "\n" + sets + f"console.log(view{tab}(filtered()));", encoding="utf-8")
+        js.write_text("const document = undefined;\n" + script + "\n" + tail, encoding="utf-8")
         return subprocess.run([shutil.which("node"), str(js)], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+    def view(self, tab: str, **state) -> str:
+        sets = "".join(f"state.{k} = {'new Set(' + json.dumps(v) + ')' if k == 'stage' else json.dumps(v)};\n" for k, v in state.items())
+        return self.run_js(sets + f"console.log(view{tab}(filtered()));")
+
+    def test_the_weights_panel_names_what_has_no_slider(self):  # u06-M15
+        shutil.rmtree(self.ws)
+        self.run_voice("init", str(self.ws), "--example", ws=False)
+        self.ingest()
+        for on, want in ((["revenue", "channel"], "No slider: channel, item type."), (["revenue"], "No slider: item type."), ([], "")):
+            self.config(weigh_on=on)
+            self.build()
+            note = self.run_js("console.log(weighNote());")
+            self.assertEqual("No slider" in note, bool(want), on)
+            self.assertIn(want, note)
+        self.assertIn("Not weighed: revenue, tier, stage, recency, severity, channel.", note)
 
     def test_filters_reach_every_tab(self):  # u06-M35
         shutil.rmtree(self.ws)
