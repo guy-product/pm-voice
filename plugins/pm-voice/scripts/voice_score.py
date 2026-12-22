@@ -49,7 +49,8 @@ FACTORS = ["revenue", "tier", "stage", "recency", "severity", "channel"]
 
 
 def apply_weigh_on(w: dict, weigh_on: list | None) -> dict:
-    """Turn off every factor the user chose not to weigh on. None means all are on."""
+    """Turn off every factor the user chose not to weigh on. None means all are on.
+    With nothing picked, item types count the same too: every mention counts the same."""
     if weigh_on is None:
         return w
     on = set(weigh_on)
@@ -65,6 +66,8 @@ def apply_weigh_on(w: dict, weigh_on: list | None) -> dict:
         w["severity"] = 0
     if "channel" not in on:
         w["source"] = {k: 1.0 for k in w["source"]}
+    if not on:
+        w["type"] = {k: 1.0 for k in w["type"]}
     return w
 
 
