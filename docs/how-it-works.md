@@ -11,7 +11,7 @@ Claude reads; a script does everything that has to be exact.
 | Verify | `voice.py verify` | Refuses an item whose quote is not word for word inside one speaker turn, joins two places with `...`, cuts a word in half, names the wrong speaker, or is a promise a customer made |
 | Themes | Claude, then you | New theme names are merged into a stable list, so a need keeps one name across runs |
 | Build | `voice.py build` | Scores the themes and writes `report.html` and `summary.md` |
-| Review | You | Reject an item, move it, merge or rename themes. Kept in `.voice/review.json` across rebuilds, each with the item's type and quote, so it stays with that item when the list around it changes |
+| Review | You | Reject an item, move it, merge or rename themes. Kept in `.voice/review.json` across rebuilds, each with the item's type and quote, so it stays with that item when the list around it changes. When the document itself is edited, the decision follows to the new reading if exactly one item there has the same type and quote; otherwise `verify` and `build` name the decision and do not apply it |
 
 ## Item types
 

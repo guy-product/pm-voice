@@ -257,6 +257,7 @@ def cmd_ingest(ws: WS, args) -> None:
     for d in docs:
         d.account, d.account_how = match_account(d, ws)
     docs.sort(key=lambda d: (d.date, d.path))
+    keep_sources(ws)
     docdir = ws.path("docs")
     keep = set()
     with ws.path("docs.jsonl").open("w", encoding="utf-8") as f:
@@ -377,6 +378,7 @@ def load_review(ws: WS) -> dict:
     r.setdefault("rejected", {})
     r.setdefault("moved", {})
     r.setdefault("items", {})
+    r.setdefault("sources", {})
     return r
 
 
@@ -385,27 +387,82 @@ def item_key(it: dict) -> list[str]:
     return [norm(str(it.get(k) or "")) for k in ("type", "quote", "theme", "competitor", "account")]
 
 
-def decisions(review: dict, kind: str, doc_id: str, items: list) -> tuple[dict, list[str]]:
-    """The review decisions of one kind for a document: {place in items: value}, and the ids that fit no item now."""
-    out, lost = {}, []
-    keys = [item_key(it) if isinstance(it, dict) else [] for it in items]
-    for iid, value in review[kind].items():
-        doc, _, n = iid.rpartition(":")
-        if doc != doc_id:
-            continue
-        said = review["items"].get(iid)
-        if said is None:  # decided before decisions kept what the item says
-            places = [int(n)] if n.isdigit() and int(n) < len(items) else []
-        else:
-            places = [i for i, k in enumerate(keys) if k == said]
-            if not places:  # its theme or account was edited; the same type and quote still name it when only one has them
-                near = [i for i, k in enumerate(keys) if k[:2] == said[:2]]
-                places = near if len(near) == 1 else []
-        if not places:
-            lost.append(iid)
-        for i in places:
-            out[i] = value
-    return out, lost
+def source_of(d: Doc) -> str:
+    """Where a document comes from, the same before and after an edit. A numbered entry's place in its file can shift,
+    so only the file names it."""
+    return d.path.rsplit("#", 1)[0] if d.numbered else d.path
+
+
+def decisions(ws: WS, review: dict, docs: list[Doc]) -> tuple[dict, dict]:
+    """The review decisions on the current readings: {kind: {doc id: {place in items: value}}}, and {item id: why} for
+    those that are not applied. An edited document has a new id; a decision on the old one follows it when exactly one
+    item in the new reading of the same source has the same type and quote."""
+    by_id = {d.id: d for d in docs}
+    unread = {d.id for d in pending(ws, docs)}
+    keys = {}
+
+    def keys_of(d: Doc) -> list:
+        if d.id not in keys:
+            p = ws.path("items") / f"{d.id}.json"
+            keys[d.id] = [item_key(it) if isinstance(it, dict) else []
+                          for it in (read_items_file(p).get("items", []) if p.exists() else [])]
+        return keys[d.id]
+
+    placed, lost = {"rejected": {}, "moved": {}}, {}
+    for kind in placed:
+        for iid, value in review[kind].items():  # in the order they were made, so the newest one wins
+            doc, _, n = iid.rpartition(":")
+            said = review["items"].get(iid)
+            if doc in by_id:
+                if not (ws.path("items") / f"{doc}.json").exists():
+                    continue
+                ks = keys_of(by_id[doc])
+                if said is None:  # decided before decisions kept what the item says
+                    places = [int(n)] if n.isdigit() and int(n) < len(ks) else []
+                else:
+                    places = [i for i, k in enumerate(ks) if k == said]
+                    if not places:  # its theme or account was edited; the same type and quote still name it when only one has them
+                        near = [i for i, k in enumerate(ks) if k[:2] == said[:2]]
+                        places = near if len(near) == 1 else []
+                found = [(doc, i) for i in places]
+                if not found:
+                    lost[iid] = "fits no item now and is not applied. Review that document's items again"
+            else:
+                found = []
+                said = said or reviewed_item(ws, iid)
+                src = review["sources"].get(doc)
+                now = [d for d in docs if source_of(d) == src]
+                if said is None or src is None:
+                    lost[iid] = "is not applied: its document changed or left the sources, and what it was on is not known. Review the new items again"
+                elif not now:
+                    lost[iid] = "is not applied: its document is no longer in the sources"
+                elif any(d.id in unread for d in now):
+                    lost[iid] = f"waits until {src} is read again"
+                else:
+                    found = [(d.id, i) for d in now for i, k in enumerate(keys_of(d)) if k[:2] == said[:2]]
+                    if len(found) != 1:
+                        lost[iid] = (f"fits {len(found) or 'no'} item{'s' if found else ''} in the new reading of {src} and is not applied. "
+                                     "Review that document's items again")
+                        found = []
+            for d_id, i in found:
+                placed[kind].setdefault(d_id, {})[i] = value
+    return placed, lost
+
+
+def keep_sources(ws: WS) -> None:
+    """Before ingest replaces the document list: note the source of each document with a review decision."""
+    p = ws.path("docs.jsonl")
+    review = load_review(ws)
+    decided = {iid.rpartition(":")[0] for kind in ("rejected", "moved") for iid in review[kind]}
+    if not decided or not p.exists():
+        return
+    try:
+        found = {d.id: source_of(d) for d in load_docs(ws) if d.id in decided}
+    except (ValueError, TypeError, KeyError):  # a broken list is rebuilt by this ingest
+        return
+    if any(review["sources"].get(i) != s for i, s in found.items()):
+        review["sources"].update(found)
+        save_json(ws.path("review.json"), review)
 
 
 def canonical(theme: str, themes: dict) -> str:
@@ -452,7 +509,7 @@ def old_readings(ws: WS, docs: list[Doc]) -> list[str]:
 def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
     docs = {d.id: d for d in load_docs(ws)}
     themes = load_themes(ws)
-    review = load_review(ws)
+    placed, _ = decisions(ws, load_review(ws), list(docs.values()))
     good, bad, sentiment = [], [], {}
     seen = set()
     for p in sorted(ws.path("items").glob("*.json")):
@@ -471,8 +528,7 @@ def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
             sentiment[doc_id] = max(-2, min(2, data["sentiment"]))
         turns = [vars(t) for t in d.turns]
         items = data.get("items", [])
-        rejected, _ = decisions(review, "rejected", doc_id, items)
-        moved, _ = decisions(review, "moved", doc_id, items)
+        rejected, moved = placed["rejected"].get(doc_id, {}), placed["moved"].get(doc_id, {})
         for n, it in enumerate(items):
             iid = f"{doc_id}:{n}"
             why = check_item(it, d, turns, ws)
@@ -557,24 +613,13 @@ def cmd_verify(ws: WS, args, quiet: bool = False):
         for b in bad:
             q = f' "{b["quote"][:70]}"' if b.get("quote") else ""
             out(f"  refused {b['id']}: {b['why']}{q}")
-    old = old_readings(ws, load_docs(ws))
+    docs = load_docs(ws)
+    old = old_readings(ws, docs)
     if old and not quiet:
         out(f"Old readings not used, their document changed or left the sources: {', '.join(old)}")
-    for iid in lost_decisions(ws):
-        out(f"  review decision on {iid} fits no item now and is not applied. Review that document's items again")
+    for iid, why in sorted(decisions(ws, load_review(ws), docs)[1].items()):
+        out(f"  review decision on {iid} {why}")
     return good, bad, sentiment
-
-
-def lost_decisions(ws: WS) -> list[str]:
-    review = load_review(ws)
-    lost = set()
-    for d in load_docs(ws):
-        p = ws.path("items") / f"{d.id}.json"
-        if p.exists():
-            items = read_items_file(p).get("items", [])
-            for kind in ("rejected", "moved"):
-                lost.update(decisions(review, kind, d.id, items)[1])
-    return sorted(lost)
 
 
 # ---------- themes and review ----------
@@ -646,6 +691,7 @@ def cmd_review(ws: WS, args) -> None:
             f"Nothing is rejected as {args.a}. Rejected: {', '.join(review['rejected']) or 'none'}")
     elif a == "move":
         pin_decision(ws, review, args.a)
+        review["moved"].pop(args.a, None)  # last again: the newest move wins
         review["moved"][args.a] = args.b
         save_json(ws.path("review.json"), review)
         to = canonical(args.b, themes)
