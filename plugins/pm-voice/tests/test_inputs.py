@@ -276,6 +276,18 @@ class TestAccountsFile(SmallWorkspace):
         p.write_bytes(p.read_bytes().decode("cp1252").encode("utf-8-sig"))
         self.assertIn("Accounts with no documents: Caf\u00e9 Noir", self.ingest())
 
+    def test_an_accounts_fix_after_ingest_asks_for_another_ingest(self):  # u06-N03
+        import os
+        self.source("a.txt", "Date: 2026-12-01\n\nAna: Hello there.\n")
+        self.ingest()
+        self.build()
+        self.assertNotIn("changed after the last ingest", self.said)
+        self.accounts("Acme,customer,1,100,,,,,,,")
+        t = (self.ws / ".voice" / "docs.jsonl").stat().st_mtime
+        os.utime(self.ws / "accounts.csv", (t + 5, t + 5))
+        self.build()
+        self.assertIn("accounts.csv changed after the last ingest", self.said)
+
 
 if __name__ == "__main__":
     import unittest

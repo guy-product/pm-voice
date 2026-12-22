@@ -835,6 +835,9 @@ def cmd_build(ws: WS, args) -> None:
         out(f"Theme names not on the list yet: {len(new_names)}. Run themes and place them")
     show_undated(docs)
     show_account_problems(ws)
+    acc = ws.root / ws.cfg.get("accounts_file", "accounts.csv")
+    if acc.exists() and acc.stat().st_mtime > ws.path("docs.jsonl").stat().st_mtime:
+        out(f"{acc.name} changed after the last ingest, which matches documents to accounts. Run ingest, then build again")
 
 
 def html_escape(s: str) -> str:
