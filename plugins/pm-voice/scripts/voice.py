@@ -763,7 +763,7 @@ def views(ws: WS, items: list[dict], sentiment: dict, docs: list[Doc]) -> dict:
         accts = sorted(c["accounts"])
         comp_view.append({
             "competitor": name, "accounts": accts, "items": c["items"],
-            "lost_to": [a for a in accts if ws.accounts.get(a, {}).get("stage") in ("churned", "lost")],
+            "named_by_lost": [a for a in accts if ws.accounts.get(a, {}).get("stage") in ("churned", "lost")],
             "arr": sum((ws.accounts.get(a, {}).get("arr") or 0) for a in accts if ws.accounts.get(a, {}).get("stage") == "customer"),
             "pipeline": sum((ws.accounts.get(a, {}).get("potential_arr") or 0) for a in accts if ws.accounts.get(a, {}).get("stage") in ("poc", "prospect")),
         })
@@ -887,7 +887,7 @@ def summary_md(data: dict) -> str:
     if v["competitors"]:
         L += ["", "## Competitors", ""]
         for c in v["competitors"]:
-            lost = f"; lost to them: {', '.join(c['lost_to'])}" if c["lost_to"] else ""
+            lost = f"; named by lost accounts: {', '.join(c['named_by_lost'])}" if c["named_by_lost"] else ""
             L.append(f"- {c['competitor']}: {len(c['accounts'])} accounts ({', '.join(c['accounts'])}){lost}")
     if v["poc"]:
         L += ["", "## POC success criteria", ""]

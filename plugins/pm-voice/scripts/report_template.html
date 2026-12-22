@@ -291,17 +291,17 @@ function viewCompetitors(items) {
   const cs = DATA.views.competitors.map(c => {
     const ids = c.items.filter(id => byId.has(id)), said = new Set(ids.map(id => byId.get(id).account));
     const accounts = c.accounts.filter(a => said.has(a));
-    return {competitor: c.competitor, items: ids, accounts, lost_to: c.lost_to.filter(a => said.has(a)),
+    return {competitor: c.competitor, items: ids, accounts, named_by_lost: c.named_by_lost.filter(a => said.has(a)),
             arr: sum(accounts, ["customer"], "arr"), pipeline: sum(accounts, ["poc", "prospect"], "potential_arr")};
   }).filter(c => c.items.length).sort((a, b) => b.accounts.length - a.accounts.length);
   if (!cs.length) return `<div class="empty">No competitor mentions match these filters.</div>`;
   const body = cs.map(c => {
     let h = `<tr class="row" data-k="c:${esc(c.competitor)}"><td><b>${esc(c.competitor)}</b></td><td><div class="chips">${c.accounts.map(stageChip).join("")}</div></td>
-      <td class="num">${money(c.arr)}</td><td class="num">${money(c.pipeline)}</td><td>${c.lost_to.length ? `<span class="bad">${c.lost_to.map(esc).join(", ")}</span>` : ""}</td></tr>`;
+      <td class="num">${money(c.arr)}</td><td class="num">${money(c.pipeline)}</td><td>${c.named_by_lost.length ? `<span class="bad">${c.named_by_lost.map(esc).join(", ")}</span>` : ""}</td></tr>`;
     if (state.open.has("c:" + c.competitor)) h += `<tr class="detail"><td colspan="5">${c.items.map(id => quoteHTML(itemById(id))).join("")}</td></tr>`;
     return h;
   }).join("");
-  return `<div class="card"><table><thead><tr><th>Competitor</th><th>Accounts</th><th class="num">Customer ARR</th><th class="num">Pipeline</th><th>Lost to them</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="card"><table><thead><tr><th>Competitor</th><th>Accounts</th><th class="num">Customer ARR</th><th class="num">Pipeline</th><th>Named by lost accounts</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 function viewLost(items) {

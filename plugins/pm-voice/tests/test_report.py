@@ -49,6 +49,7 @@ class TestReportFilters(SmallWorkspace):
         self.assertEqual(self.view("Risk", account="Willowbrook Pharmacies").count("<tr><td>"), 1)
         every = self.view("Competitors")
         self.assertIn("Emberline", every)
+        self.assertIn("<th>Named by lost accounts</th>", every)
         only = self.view("Competitors", account="Northgate Hotels")
         self.assertIn("Northgate", only)
         self.assertNotIn("Emberline", only)
