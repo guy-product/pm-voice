@@ -1,0 +1,59 @@
+"""The filter bar of the report reaches every tab."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import unittest
+
+from helpers import SmallWorkspace, voice
+
+
+@unittest.skipUnless(shutil.which("node"), "node not installed")
+class TestReportFilters(SmallWorkspace):
+    """The report's own script, run in node with a stand-in page."""
+
+    def view(self, tab: str, **state) -> str:
+        html = (self.ws / "report.html").read_text(encoding="utf-8")
+        script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+        sets = "".join(f"state.{k} = {'new Set(' + json.dumps(v) + ')' if k == 'stage' else json.dumps(v)};\n" for k, v in state.items())
+        js = self.tmp / "view.js"
+        js.write_text("const document = undefined;\n" + script + "\n" + sets + f"console.log(view{tab}(filtered()));", encoding="utf-8")
+        return subprocess.run([shutil.which("node"), str(js)], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+    def test_filters_reach_every_tab(self):  # u06-M35
+        shutil.rmtree(self.ws)
+        self.run_voice("init", str(self.ws), "--example", ws=False)
+        self.ingest()
+        self.build()
+        risk = self.view("Risk")
+        self.assertIn("Willowbrook", risk)
+        self.assertNotIn("Willowbrook", self.view("Risk", account="Saltmarsh Fitness"))
+        self.assertNotIn("Willowbrook", self.view("Risk", stage=["poc"]))
+        self.assertNotIn("Willowbrook", self.view("Risk", since="2026-12-08"))
+        self.assertEqual(self.view("Risk", account="Willowbrook Pharmacies").count("<tr><td>"), 1)
+        every = self.view("Competitors")
+        self.assertIn("Emberline", every)
+        only = self.view("Competitors", account="Northgate Hotels")
+        self.assertIn("Northgate", only)
+        self.assertNotIn("Emberline", only)
+        self.assertIn("No competitor mentions match", self.view("Competitors", text="no such words anywhere"))
+        lost = self.view("Lost", account="Tidewell Garden Centres")
+        self.assertIn("Tidewell", lost)
+        self.assertNotIn("Emberline", lost)
+        self.assertIn("No promises match", self.view("Promises", stage=["lost"], account="Northgate Hotels"))
+
+    def test_without_filters_the_views_show_what_the_build_counted(self):  # u06-M35 control
+        shutil.rmtree(self.ws)
+        self.run_voice("init", str(self.ws), "--example", ws=False)
+        self.ingest()
+        v = self.build()["views"]
+        for tab, n in (("Competitors", len(v["competitors"])), ("Promises", len(v["promises"])), ("Lost", len(v["lost_gaps"]))):
+            self.assertEqual(self.view(tab).count('class="row"'), n, tab)
+        shown = self.view("Competitors")
+        for c in v["competitors"]:
+            self.assertIn(f'<td class="num">{voice.money(c["arr"]) if c["arr"] else ""}</td>', shown)
+
+
+if __name__ == "__main__":
+    unittest.main()
