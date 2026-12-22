@@ -44,7 +44,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
 3. **Your team.** Product name, your company's email domains, and the first names of the people who talk to customers (sales, success, solutions, product). Ask in free text.
 4. **Conversations.** One multi-select question. Offer each connector this session actually has (look at your tools: call recorders such as Gong, Granola, Zoom, Fathom; Slack; Gmail or Outlook; support or CRM tools such as Zendesk, Intercom, HubSpot, Salesforce), plus "Files I export into a folder". Name only connectors you can see. For each pick, ask how far back to pull (30, 90 or 180 days, 90 recommended).
    - Files: one folder per kind under `sources/` (calls, email, slack, tickets). The script reads `.vtt`, `.srt`, `.txt`, `.md`, transcript `.json` (Granola, Gong, generic), `.eml`, `.mbox`, a Slack export folder (`channels.json` plus a folder per channel) and `.csv` (tickets or CRM notes: it finds the date, account, subject and body columns)
-   - Connectors: write each as `{"path": "sources/<name>", "connector": "<name>", "since": "YYYY-MM-DD"}` in `sources`
+   - Connectors: write each as `{"path": "sources/<name>", "connector": "<name>", "kind": "<kind>", "since": "YYYY-MM-DD"}` in `sources`. `kind` is `call`, `email`, `slack`, `ticket` or `note` (CRM notes); it sets the channel weight. Leave it out for a connector that returns several kinds and put it in each file instead
 5. **What to weigh on.** One AskUserQuestion call with two multi-select questions. Say that a need always ranks by how many accounts raise it, and these only decide which accounts and mentions count more:
    - "Which facts about an account should make its needs rank higher?" Options: Revenue (ARR for customers, deal size for POCs and prospects); Tier (your own account tiers); Deal stage (customer, POC, prospect, churned, lost); None, every account counts the same
    - "Which facts about a mention should make it count more?" Options: Recency (newer counts more); Severity (a deal blocker or urgent ask counts more than a nice-to-have); Channel (calls and emails count more than Slack and tickets); None, every mention counts the same
@@ -55,7 +55,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
    - Tier: a CRM field, a CSV or spreadsheet, type it in chat, set from revenue bands (top third by ARR is tier 1, then 2, then 3), or "Don't weigh on tier after all"
    - Deal stage: your CRM, a CSV or spreadsheet, type it in chat, read it from the conversations (you propose a stage per account with the quote that shows it, and the user confirms), or "Don't weigh on stage after all"
    - Deal stage not picked: say that stage also fills the POCs, Lost deals and Risk tabs, and ask whether to collect it for those tabs only. Collected that way, it gives every stage the weight 1.0
-   - Read connectors with their read tools only. Write what you get to `accounts.csv`: `account, stage, tier, arr, potential_arr, renewal, domains, slack_channels, aliases, owner, segment`. Stage is `customer`, `poc`, `prospect`, `churned` or `lost`; ARR for customers and churned, potential_arr for POCs and prospects. Leave a column blank when it was not picked or not found, and list the accounts missing a value the user picked
+   - Read connectors with their read tools only. Write what you get to `accounts.csv`: `account, stage, tier, arr, potential_arr, renewal, domains, slack_channels, aliases, owner, segment`. Stage is `customer`, `poc`, `prospect`, `churned` or `lost`; ARR for customers and churned, potential_arr for POCs and prospects. `renewal` is `YYYY-MM-DD`, tier a number, money a plain number such as 420000 or 420K. Leave a column blank when it was not picked or not found, and list the accounts missing a value the user picked
 7. **How much.** One question per factor still picked, in one or two calls. Map each answer to the config value in brackets:
    - Revenue: Some (2), A lot (3, recommended), Most of all (5) → `weights.revenue`
    - Tier: Some (2, recommended), A lot (4) → `weights.tier`
@@ -65,7 +65,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
    - Channel: Calls and emails count most (call 1.0, email 1.0, slack 0.8, ticket 0.7, note 0.6; recommended), or set each yourself → `weights.source`
 8. **Write the config.** Put what was picked in `weigh_on` (any of `revenue`, `tier`, `stage`, `recency`, `severity`, `channel`; `[]` for none). Everything not picked is off: revenue 0, tier 0, every stage 1.0, half_life_days 0, severity 0, every channel 1.0. Two settings keep their defaults whatever was picked, because they guard against noise rather than weigh accounts: repeats from one account (`depth` 0.3) and points a rep relayed (`relayed` 0.5). Tell the user both in one line each.
    Then show what is on and off in a short table, with what each off item means (for example "Tier: off, all tiers count the same"), and say that `/pm-voice:voice` "change my weights" reruns steps 5 to 8, and that the report's sliders move only what is on.
-9. Run `voice.py ingest` and show its output. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then go to C.
+9. Go to B, then C, D and E. With files only, start at B step 3.
 
 ## B. Collect
 
@@ -73,13 +73,14 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
 2. Save each call, email thread, Slack channel-day or ticket as one JSON file in the source's folder, named `YYYY-MM-DD-<short-title>.json`:
 
    ```json
-   {"title": "...", "date": "YYYY-MM-DD", "account": "<if the tool names it>", "connector": "gong",
-    "attendees": ["Name (Company, role)"],
+   {"title": "...", "date": "YYYY-MM-DD", "account": "<if the tool names it>", "connector": "gong", "kind": "call",
+    "attendees": ["Name <address if the tool gives it> (Company, role)"],
     "transcript": [{"speaker": "Name", "start": "00:01:05", "text": "..."}]}
    ```
 
-   For emails and tickets one entry per message or comment, with the sender as speaker. Copy text exactly as the tool returns it: the quote check compares against these files.
-3. Set each connector's `since` to today. Run `voice.py ingest`.
+   `kind` is `call`, `email`, `slack`, `ticket` or `note`. For Slack the title is the channel alone, `#channel-name`: it matches the document to its account. The addresses tell your team from the customer. For emails and tickets one entry per message or comment, with the sender as speaker. Copy text exactly as the tool returns it: the quote check compares against these files.
+3. Set each connector's `since` to today. Run `voice.py ingest` and show its output, with every `skipped`, `check`, `date not read` and `accounts file` line.
+4. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then run `voice.py ingest` again: accounts are matched only there.
 
 ## C. Read
 
