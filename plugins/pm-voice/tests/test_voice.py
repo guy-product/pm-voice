@@ -261,6 +261,17 @@ class TestWeighOn(unittest.TestCase):
         self.assertEqual((w["half_life_days"], w["severity"]), (0, 0))
         self.assertEqual(set(w["source"].values()), {1.0})
 
+    def test_none_makes_every_mention_equal(self):  # u06-M16
+        from voice_score import apply_weigh_on
+        accounts = {a: {"stage": "customer"} for a in "ABC"}
+        items = [{"account": a, "theme": t, "type": k, "date": "2026-12-01", "kind": "call"}
+                 for a, t, k in (("A", "one", "blocker"), ("B", "two", "question"), ("C", "two", "question"))]
+
+        def order(weigh_on):
+            return [(r["theme"], r["score"]) for r in score_themes(items, accounts, apply_weigh_on(merged_weights({}), weigh_on), date(2026, 12, 9))]
+        self.assertEqual(order([]), [("two", 2.0), ("one", 1.0)])
+        self.assertEqual([t for t, _ in order(["revenue"])], ["one", "two"])  # control: any factor on keeps the type weights
+
     def test_only_picked_factors_stay_on(self):
         from voice_score import apply_weigh_on
         w = apply_weigh_on(merged_weights({"revenue": 5, "tier": 4}), ["revenue", "recency"])

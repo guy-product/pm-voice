@@ -2,7 +2,7 @@
 
 Setup asks what you want to weigh on, where that data comes from, and then how much. You can weigh on none of it: every account and mention then counts the same, and needs rank only by how many accounts raise them.
 
-`weigh_on` in `voice.config.json` lists what is on: any of `revenue`, `tier`, `stage`, `recency`, `severity`, `channel`, or `[]` for none. A factor not listed is off whatever its value under `weights`, and the report hides its slider. Leave `weigh_on` out to keep all six on.
+`weigh_on` in `voice.config.json` lists what is on: any of `revenue`, `tier`, `stage`, `recency`, `severity`, `channel`, or `[]` for none. With `[]` the `type` weights are off too, so a blocker counts like a question; `depth` and `relayed` stay on. A factor not listed is off whatever its value under `weights`, and the report hides its slider. Leave `weigh_on` out to keep all six on.
 
 | Factor | Data it needs | Where setup can get it |
 | --- | --- | --- |
