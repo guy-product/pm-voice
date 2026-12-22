@@ -11,7 +11,7 @@ What it does for you:
 - **Tracks promises.** What your team committed to, to whom and by when, and which promises slipped or fall after the renewal date
 - **Follows POCs.** Each POC's success criteria and their latest status, its blockers and the competitors in play
 - **Explains lost deals.** Gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed
-- **Finds revenue at risk.** Customers renewing soon who show churn signals or falling sentiment, with the themes driving it
+- **Finds revenue at risk.** Customers renewing soon who show churn signals or below-zero sentiment, with the themes driving it
 - **Keeps the customer's words.** A rep repeating a customer point counts as relayed and weighs less; your team's pitch is not customer voice
 
 ## See it
