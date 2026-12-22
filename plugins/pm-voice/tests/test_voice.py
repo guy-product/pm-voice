@@ -329,10 +329,10 @@ class TestViews(Workspace):
         self.assertTrue(p["slipped"])
         self.assertGreater(p["times"], 1)
 
-    def test_lost_to_competitor(self):
+    def test_competitors_named_by_lost_accounts(self):
         c = self.data["views"]["competitors"][0]
         self.assertEqual(c["competitor"], "Clockwell")
-        self.assertIn("Emberline Cinemas", c["lost_to"])
+        self.assertEqual(c["named_by_lost"], ["Emberline Cinemas", "Tidewell Garden Centres"])
 
     def test_lost_deal_gap_shows_customers_who_stayed(self):
         g = {r["theme"]: r for r in self.data["views"]["lost_gaps"]}

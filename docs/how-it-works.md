@@ -36,7 +36,7 @@ ARR share is the account's ARR, or potential ARR for POCs and prospects, over th
 - Accounts: stage, money, renewal, sentiment trend, top themes
 - Promises: one row per account and theme; slipped dates, overdue, due after renewal
 - POCs: success criteria with the latest status, blockers, competitors in play
-- Competitors: accounts, customer ARR and pipeline where each is named, and who you lost to them
+- Competitors: accounts, customer ARR and pipeline where each is named, and the lost and churned accounts that named it, which does not prove it won them
 - Lost deals: gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed
 - Risk: customers renewing within the risk window with churn signals or below-zero sentiment
 - Coverage: documents read, quotes refused and why, documents with no account or no date, accounts file values that could not be read, and old readings whose document changed or left the sources

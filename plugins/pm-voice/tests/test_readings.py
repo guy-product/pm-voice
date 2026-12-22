@@ -165,6 +165,20 @@ class TestViews(SmallWorkspace):
         self.build()
         self.assertIn("- Clockwell: 2 accounts (Acme, Globex)", self.summary)
 
+    def test_a_competitor_a_lost_account_names_is_not_called_the_winner(self):  # u06-M21
+        self.accounts("Globex,lost,1,,50000,,,,,,", "Acme,customer,1,100,,,,,,,")
+        said = [("Globex", "We dropped Clockwell two years ago", "Clockwell"), ("Globex", "We chose Shiftly over you", "Shiftly"),
+                ("Acme", "We also looked at Deputy", "Deputy")]
+        for a in ("Globex", "Acme"):
+            self.source(f"{a}.txt", f"Account: {a}\nDate: 2026-12-01\n\n" + "".join(f"Gus: {q}.\n" for b, q, _ in said if b == a))
+            self.ingest()
+            self.read(f"{a}.txt", *[item(q, "C", "competitor", competitor=c) for b, q, c in said if b == a])
+        self.build()
+        for c in ("Clockwell", "Shiftly"):
+            self.assertIn(f"- {c}: 1 accounts (Globex); named by lost accounts: Globex", self.summary)
+        self.assertNotIn("lost to them", self.summary)
+        self.assertIn("- Deputy: 1 accounts (Acme)\n", self.summary)
+
     def test_small_scores_keep_their_order(self):  # u06-M13
         w = merged_weights({"half_life_days": 30})
         one = {"account": "A", "severity": 2, "kind": "call", "type": "request"}

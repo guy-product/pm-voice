@@ -27,7 +27,7 @@ Top themes (Rosterkind, a made-up staff scheduling app for cafes, shops and gyms
 
 Promise slipped: Northgate Hotels, automatic scheduling before the pilot ends (Rafi, 2026-11-10), now mid-January (Noa, 2026-12-03)
 Revenue at risk: Willowbrook Pharmacies, $60K, renews in 22 days: bulk edit shifts, payroll export, swap approvals
-Lost to Clockwell: Emberline Cinemas (churned on swap approvals), Tidewell Garden Centres (lost on payroll export)
+Clockwell, named by lost accounts: Emberline Cinemas (churned), Tidewell Garden Centres (lost)
 ```
 
 The report is one HTML file with tabs for themes, accounts, promises, POCs, competitors, lost deals, risk and coverage.
