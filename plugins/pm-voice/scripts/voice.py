@@ -32,7 +32,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from voice_sources import Doc, collect  # noqa: E402
 from voice_score import (  # noqa: E402
-    CUSTOMER_TYPES, FACTORS, RANKED_TYPES, STAGES, TYPES, apply_weigh_on, find_quote, merged_weights, norm,
+    CUSTOMER_TYPES, FACTORS, GAP_TYPES, RANKED_TYPES, STAGES, TYPES, apply_weigh_on, find_quote, merged_weights, norm,
     score_themes, account_values,
 )
 
@@ -179,7 +179,8 @@ def match_account(doc: Doc, ws: WS) -> tuple[str, str]:
             if ch in r["slack_channels"]:
                 return a, "slack channel"
     hits = {}
-    for p in doc.participants + [t.email or t.speaker for t in doc.turns]:
+    listed = " ".join(doc.participants)
+    for p in doc.participants + [t.speaker for t in doc.turns] + sorted({t.email for t in doc.turns if t.email not in listed}):
         for dom in re.findall(r"@([\w.-]+)", p.lower()):
             for a, r in accts.items():
                 if dom in r["domains"]:
@@ -375,7 +376,36 @@ def load_review(ws: WS) -> dict:
     r = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     r.setdefault("rejected", {})
     r.setdefault("moved", {})
+    r.setdefault("items", {})
     return r
+
+
+def item_key(it: dict) -> list[str]:
+    """What an item says. A review decision keeps it, because the number in an item id is only a place in a list."""
+    return [norm(str(it.get(k) or "")) for k in ("type", "quote", "theme", "competitor", "account")]
+
+
+def decisions(review: dict, kind: str, doc_id: str, items: list) -> tuple[dict, list[str]]:
+    """The review decisions of one kind for a document: {place in items: value}, and the ids that fit no item now."""
+    out, lost = {}, []
+    keys = [item_key(it) if isinstance(it, dict) else [] for it in items]
+    for iid, value in review[kind].items():
+        doc, _, n = iid.rpartition(":")
+        if doc != doc_id:
+            continue
+        said = review["items"].get(iid)
+        if said is None:  # decided before decisions kept what the item says
+            places = [int(n)] if n.isdigit() and int(n) < len(items) else []
+        else:
+            places = [i for i, k in enumerate(keys) if k == said]
+            if not places:  # its theme or account was edited; the same type and quote still name it when only one has them
+                near = [i for i, k in enumerate(keys) if k[:2] == said[:2]]
+                places = near if len(near) == 1 else []
+        if not places:
+            lost.append(iid)
+        for i in places:
+            out[i] = value
+    return out, lost
 
 
 def canonical(theme: str, themes: dict) -> str:
@@ -392,7 +422,31 @@ def same_person(a: str, b: str) -> bool:
     if not a or not b:
         return True
     ta, tb = re.split(r"[\s(<]", a)[0], re.split(r"[\s(<]", b)[0]
-    return a in b or b in a or ta == tb
+    return has_words(a, b) or has_words(b, a) or ta == tb
+
+
+def locate(it: dict, turns: list[dict], ws: WS) -> tuple[int, str]:
+    """The turn a quote comes from. When several turns hold the words, the one by the speaker the item names,
+    then the one from the side that says this type of item."""
+    who = it.get("speaker") or ""
+
+    def rank(t: dict) -> tuple:
+        if not who:
+            fit = 0
+        elif norm(t["speaker"]) == norm(who):
+            fit = 0
+        else:
+            fit = (1 if t["speaker"] else 2) if same_person(who, t["speaker"]) else 3
+        vendor = ws.is_vendor_turn(t)
+        return fit, vendor if it["type"] in CUSTOMER_TYPES else not vendor if it["type"] == "promise" else False
+
+    return find_quote(it.get("quote") or "", turns, rank)
+
+
+def old_readings(ws: WS, docs: list[Doc]) -> list[str]:
+    """Items files whose document was changed, renamed or removed since. They are not used."""
+    ids = {d.id for d in docs}
+    return sorted(p.stem for p in ws.path("items").glob("*.json") if p.stem not in ids)
 
 
 def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
@@ -406,8 +460,7 @@ def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
         data = read_items_file(p)
         d = docs.get(doc_id)
         if d is None:
-            bad.append({"id": doc_id, "why": "items file for a document that is no longer in the sources"})
-            continue
+            continue  # reported by old_readings, no quote failed
         if data.get("error"):
             bad.append({"id": doc_id, "why": data["error"]})
             continue
@@ -416,27 +469,31 @@ def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
             continue
         if isinstance(data.get("sentiment"), (int, float)):
             sentiment[doc_id] = max(-2, min(2, data["sentiment"]))
-        turns = [{"speaker": t.speaker, "text": t.text, "at": t.at} for t in d.turns]
-        for n, it in enumerate(data.get("items", [])):
+        turns = [vars(t) for t in d.turns]
+        items = data.get("items", [])
+        rejected, _ = decisions(review, "rejected", doc_id, items)
+        moved, _ = decisions(review, "moved", doc_id, items)
+        for n, it in enumerate(items):
             iid = f"{doc_id}:{n}"
             why = check_item(it, d, turns, ws)
             if why:
-                bad.append({"id": iid, "why": why, "quote": it.get("quote", ""), "type": it.get("type", "")})
+                it = it if isinstance(it, dict) else {"quote": str(it)}
+                bad.append({"id": iid, "why": why, "quote": str(it.get("quote") or ""), "type": str(it.get("type") or "")})
                 continue
-            if iid in review["rejected"]:
+            if n in rejected:
                 continue
-            ti, _ = find_quote(it["quote"], turns)
+            ti, _ = locate(it, turns, ws)
             spk = turns[ti]["speaker"]
-            vendor = ws.is_vendor(spk)
+            vendor = ws.is_vendor_turn(turns[ti])
             acct = it.get("account") or d.account
             for a in ws.accounts:
                 if norm(acct) == norm(a) or norm(acct) in [norm(x) for x in ws.accounts[a]["aliases"]]:
                     acct = a
-            key = (doc_id, norm(it["quote"]), it["type"])
+            theme = canonical(moved.get(n) or it["theme"], themes)
+            key = (doc_id, norm(it["quote"]), it["type"], theme, norm(it.get("competitor") or ""), acct)
             if key in seen:
                 continue
             seen.add(key)
-            theme = review["moved"].get(iid) or canonical(it["theme"], themes)
             good.append({
                 "id": iid, "doc_id": doc_id, "type": it["type"], "theme": theme, "proposed_theme": it["theme"].strip(),
                 "summary": (it.get("summary") or "").strip(), "quote": it["quote"].strip(),
@@ -455,18 +512,21 @@ def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
 def check_item(it: dict, d: Doc, turns: list[dict], ws: WS) -> str:
     if not isinstance(it, dict):
         return "item is not an object"
+    for k in ("type", "theme", "summary", "quote", "speaker", "competitor", "due", "status", "area", "account"):
+        if it.get(k) is not None and not isinstance(it[k], str):
+            return f"{k} is not text"
     t = it.get("type")
     if t not in TYPES:
         return f"unknown type {t!r}; use one of {', '.join(TYPES)}"
     if not (it.get("theme") or "").strip():
         return "no theme"
-    ti, why = find_quote(it.get("quote", ""), turns)
+    ti, why = locate(it, turns, ws)
     if ti < 0:
         return why
     spk = turns[ti]["speaker"]
     if it.get("speaker") and spk and not same_person(it["speaker"], spk):
         return f"quote is said by {spk}, not {it['speaker']}"
-    vendor = ws.is_vendor(spk)
+    vendor = ws.is_vendor_turn(turns[ti])
     if t == "promise" and not vendor:
         return "a promise must be said by your team"
     sev = it.get("severity", 2)
@@ -497,7 +557,24 @@ def cmd_verify(ws: WS, args, quiet: bool = False):
         for b in bad:
             q = f' "{b["quote"][:70]}"' if b.get("quote") else ""
             out(f"  refused {b['id']}: {b['why']}{q}")
+    old = old_readings(ws, load_docs(ws))
+    if old and not quiet:
+        out(f"Old readings not used, their document changed or left the sources: {', '.join(old)}")
+    for iid in lost_decisions(ws):
+        out(f"  review decision on {iid} fits no item now and is not applied. Review that document's items again")
     return good, bad, sentiment
+
+
+def lost_decisions(ws: WS) -> list[str]:
+    review = load_review(ws)
+    lost = set()
+    for d in load_docs(ws):
+        p = ws.path("items") / f"{d.id}.json"
+        if p.exists():
+            items = read_items_file(p).get("items", [])
+            for kind in ("rejected", "moved"):
+                lost.update(decisions(review, kind, d.id, items)[1])
+    return sorted(lost)
 
 
 # ---------- themes and review ----------
@@ -525,32 +602,72 @@ def save_json(p: Path, data) -> None:
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def reviewed_item(ws: WS, iid: str) -> list[str] | None:
+    doc, _, n = iid.rpartition(":")
+    p = ws.path("items") / f"{doc}.json"
+    items = read_items_file(p).get("items", []) if doc and p.exists() else []
+    return item_key(items[int(n)]) if n.isdigit() and int(n) < len(items) and isinstance(items[int(n)], dict) else None
+
+
+def pin_decision(ws: WS, review: dict, iid: str) -> None:
+    """Keep what the item says with the decision, for this one and for older decisions that lack it."""
+    said = reviewed_item(ws, iid)
+    if said is None:
+        die(f"no item {iid}. Item ids are in the report, as doc:n")
+    held = review["items"].get(iid)
+    if held is not None and held != said:  # the id now names another item: the older decision stays with its own
+        other = iid
+        while other in review["items"]:
+            other += "?"
+        for part in ("rejected", "moved", "items"):
+            if iid in review[part]:
+                review[part][other] = review[part].pop(iid)
+    review["items"][iid] = said
+    for old in [*review["rejected"], *review["moved"]]:
+        if old not in review["items"]:
+            was = reviewed_item(ws, old)
+            if was is not None:
+                review["items"][old] = was
+
+
 def cmd_review(ws: WS, args) -> None:
     themes = load_themes(ws)
     review = load_review(ws)
     a = args.action
     if a == "reject":
+        pin_decision(ws, review, args.a)
         review["rejected"][args.a] = args.b or "rejected in review"
         save_json(ws.path("review.json"), review)
         out(f"Rejected {args.a}")
     elif a == "unreject":
-        review["rejected"].pop(args.a, None)
+        gone = review["rejected"].pop(args.a, None)
         save_json(ws.path("review.json"), review)
-        out(f"Restored {args.a}")
+        out(f"Restored {args.a}" if gone is not None else
+            f"Nothing is rejected as {args.a}. Rejected: {', '.join(review['rejected']) or 'none'}")
     elif a == "move":
+        pin_decision(ws, review, args.a)
         review["moved"][args.a] = args.b
         save_json(ws.path("review.json"), review)
-        out(f"Moved {args.a} to {args.b}")
+        to = canonical(args.b, themes)
+        out(f"Moved {args.a} to {to}" + (f" ({args.b} was merged into it)" if to != args.b.strip() else ""))
     elif a in ("merge", "rename"):
         src, dst = args.a, args.b
         if not dst:
             die(f"review {a} needs two theme names")
+        t, chain = dst, set()
+        while t in themes["map"] and t not in chain:  # dst was merged into src before: that no longer holds
+            chain.add(t)
+            t = themes["map"][t]
+            if t == src:
+                del themes["map"][dst]
+                break
         themes["map"][src] = dst
         info = themes["themes"].pop(src, None)
         themes["themes"].setdefault(dst, info or {"description": ""})
         save_json(ws.path("themes.json"), themes)
         out(f"{'Merged' if a == 'merge' else 'Renamed'} {src} into {dst}")
     elif a == "add":
+        themes["map"].pop(args.a, None)  # back on the list, so no longer merged into another
         themes["themes"].setdefault(args.a, {"description": args.b or ""})
         if args.b:
             themes["themes"][args.a]["description"] = args.b
@@ -636,11 +753,13 @@ def views(ws: WS, items: list[dict], sentiment: dict, docs: list[Doc]) -> dict:
     comps = {}
     for i in items:
         if i["type"] == "competitor" and i["competitor"]:
-            c = comps.setdefault(i["competitor"], {"accounts": set(), "items": []})
+            c = comps.setdefault(norm(i["competitor"]), {"names": [], "accounts": set(), "items": []})
+            c["names"].append(i["competitor"])
             c["accounts"].add(i["account"])
             c["items"].append(i["id"])
     comp_view = []
-    for name, c in comps.items():
+    for c in comps.values():
+        name = max(c["names"], key=lambda n: (c["names"].count(n), n != n.lower()))  # the spelling used most
         accts = sorted(c["accounts"])
         comp_view.append({
             "competitor": name, "accounts": accts, "items": c["items"],
@@ -661,11 +780,11 @@ def views(ws: WS, items: list[dict], sentiment: dict, docs: list[Doc]) -> dict:
     won = {a for a, r in ws.accounts.items() if r["stage"] == "customer"}
     gap_rows = {}
     for i in items:
-        if i["type"] in ("blocker", "churn_risk", "request", "pain", "objection") and i["account"] in lost:
+        if i["type"] in GAP_TYPES and i["account"] in lost:
             g = gap_rows.setdefault(i["theme"], {"theme": i["theme"], "lost_accounts": set(), "won_accounts": set(), "lost_money": 0})
             g["lost_accounts"].add(i["account"])
     for i in items:
-        if i["theme"] in gap_rows and i["account"] in won:
+        if i["type"] in GAP_TYPES and i["theme"] in gap_rows and i["account"] in won:
             gap_rows[i["theme"]]["won_accounts"].add(i["account"])
     gaps = []
     for g in gap_rows.values():
@@ -688,14 +807,15 @@ def cmd_build(ws: WS, args) -> None:
         "product": ws.cfg.get("product", ""), "today": ws.today.isoformat(), "weights": ws.weights,
         "weigh_on": FACTORS if ws.weigh_on is None else ws.weigh_on,
         "risk_window_days": int(ws.cfg.get("risk_window_days", 120)),
-        "types": TYPES, "ranked_types": sorted(RANKED_TYPES), "stages": STAGES,
+        "types": TYPES, "ranked_types": sorted(RANKED_TYPES), "gap_types": sorted(GAP_TYPES), "stages": STAGES,
         "accounts": ws.accounts, "account_values": account_values(ws.accounts, ws.weights),
         "items": good, "themes": themes["themes"], "ranked": ranked, "views": v,
         "docs": [{"id": d.id, "kind": d.kind, "date": d.date, "title": d.title, "path": d.path,
                   "account": d.account, "sentiment": sentiment.get(d.id)} for d in docs],
         "coverage": {"docs": len(docs), "read": len(docs) - len(todo), "unread": [d.path for d in todo],
                      "refused": bad, "unassigned": [d.path for d in docs if not d.account],
-                     "new_theme_names": new_names},
+                     "undated": [d.path for d in docs if not d.date], "account_problems": ws.account_problems,
+                     "old_readings": old_readings(ws, docs), "new_theme_names": new_names},
     }
     save_json(ws.path("data.json"), data)
     tmpl = (PLUGIN / "scripts" / "report_template.html").read_text(encoding="utf-8")
@@ -713,6 +833,8 @@ def cmd_build(ws: WS, args) -> None:
         out(f"Not read yet: {len(todo)} documents. Run the voice skill's read step, then build again")
     if new_names:
         out(f"Theme names not on the list yet: {len(new_names)}. Run themes and place them")
+    show_undated(docs)
+    show_account_problems(ws)
 
 
 def html_escape(s: str) -> str:
@@ -738,7 +860,7 @@ def summary_md(data: dict) -> str:
          f"As of {data['today']}. {len(data['items'])} checked items from {data['coverage']['read']} documents. {weigh}", "",
          "## Top themes", "", "| # | Theme | Score | Accounts | ARR | Pipeline | Last |", "|---|---|---|---|---|---|---|"]
     top = data["ranked"][:10]
-    best = top[0]["score"] if top else 1
+    best = (top[0]["score"] if top else 0) or 1
     for n, r in enumerate(top, 1):
         flag = f" ({round(100 * r['top_share'])}% from {r['top_account']})" if r["loud"] else ""
         L.append(f"| {n} | {r['theme']}{flag} | {round(100 * r['score'] / best)} | {r['accounts']} | {money(r['arr'])} | {money(r['pipeline'])} | {r['last']} |")
@@ -770,12 +892,16 @@ def summary_md(data: dict) -> str:
             for c in cs:
                 L.append(f"- {a}: {c['summary']} ({c['status'] or 'open'}{', due ' + c['due'] if c['due'] else ''})")
     cov = data["coverage"]
-    if cov["refused"] or cov["unread"] or cov["unassigned"]:
+    if cov["refused"] or cov["unread"] or cov["unassigned"] or cov["undated"] or cov["account_problems"]:
         L += ["", "## Coverage", ""]
         if cov["unread"]:
             L.append(f"- Not read yet: {len(cov['unread'])} documents")
         if cov["unassigned"]:
             L.append(f"- No account matched: {len(cov['unassigned'])} documents")
+        if cov["undated"]:
+            L.append(f"- No date read, so never faded with age: {len(cov['undated'])} documents")
+        if cov["account_problems"]:
+            L.append(f"- Values in the accounts file that could not be read: {len(cov['account_problems'])}")
         if cov["refused"]:
             L.append(f"- Items refused by the quote check: {len(cov['refused'])}")
     return "\n".join(L) + "\n"

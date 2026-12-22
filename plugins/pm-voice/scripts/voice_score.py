@@ -25,6 +25,8 @@ TYPES = {
 CUSTOMER_TYPES = {"pain", "request", "bug", "workaround", "question", "objection", "blocker", "churn_risk", "praise"}
 # Types that rank themes. The rest have their own views.
 RANKED_TYPES = {"pain", "request", "bug", "workaround", "objection", "blocker", "churn_risk", "question"}
+# Types that name something missing or wrong. A lost deal's gap counts as shared only when a customer says one of these.
+GAP_TYPES = {"blocker", "churn_risk", "request", "pain", "objection"}
 STAGES = ["customer", "poc", "prospect", "churned", "lost"]
 # A theme raised by several accounts is flagged when one of them gives more than this share of its score.
 LOUD_SHARE = 0.6
@@ -88,9 +90,17 @@ def norm(s: str) -> str:
     return s.strip(" .,;:!?\"'")
 
 
-def find_quote(quote: str, turns: list[dict]) -> tuple[int, str]:
+def whole_words(q: str, text: str) -> bool:
+    """q stands in text and cuts no word at either end ("able to" is not in "unable to")."""
+    start = r"(?<!\w)(?<!\w')" if q[0].isalnum() else ""
+    end = r"(?!\w|'\w)" if q[-1].isalnum() else ""
+    return re.search(start + re.escape(q) + end, text) is not None
+
+
+def find_quote(quote: str, turns: list[dict], rank=None) -> tuple[int, str]:
     """Return (turn index, reason). The quote must sit inside one turn, word for word
-    (case, spacing and curly quotes aside). No ellipses: a quote stitched from two places is refused."""
+    (case, spacing and curly quotes aside). No ellipses: a quote stitched from two places is refused.
+    When several turns hold it, rank(turn) picks the lowest; without rank, the first."""
     q = norm(quote)
     if not q:
         return -1, "empty quote"
@@ -98,9 +108,12 @@ def find_quote(quote: str, turns: list[dict]) -> tuple[int, str]:
         return -1, "quote joins two places with an ellipsis"
     if len(q.split()) < 3:
         return -1, "quote shorter than 3 words"
-    for i, t in enumerate(turns):
-        if q in norm(t.get("text", "")):
-            return i, ""
+    near = [i for i, t in enumerate(turns) if q in norm(t.get("text", ""))]
+    hits = [i for i in near if whole_words(q, norm(turns[i]["text"]))]
+    if hits:
+        return min(hits, key=lambda i: rank(turns[i])) if rank else hits[0], ""
+    if near:
+        return -1, "quote starts or ends in the middle of a word"
     whole = norm(" ".join(t.get("text", "") for t in turns))
     if q in whole:
         return -1, "quote runs across two speaker turns"
@@ -160,7 +173,7 @@ def score_themes(items: list[dict], accounts: dict, w: dict, today: date) -> lis
         for acct, its in per_acct.items():
             best = max(item_weight(i, w, today) for i in its)
             c = vals.get(acct, 0.5) * best * (1 + w["depth"] * math.log2(len(its)))
-            contrib[acct] = round(c, 4)
+            contrib[acct] = c
             total += c
             rec = accounts.get(acct, {})
             if rec.get("stage") in ("customer",):
@@ -170,7 +183,7 @@ def score_themes(items: list[dict], accounts: dict, w: dict, today: date) -> lis
         mentions = sum(len(v) for v in per_acct.values())
         top_share = max(contrib.values()) / total if total else 0
         rows.append({
-            "theme": theme, "score": round(total, 4), "accounts": len(per_acct), "mentions": mentions,
+            "theme": theme, "score": total, "accounts": len(per_acct), "mentions": mentions,
             "arr": arr, "pipeline": pipeline, "contrib": contrib,
             "last": max(i.get("date", "") for v in per_acct.values() for i in v),
             "loud": len(per_acct) > 1 and top_share > LOUD_SHARE, "top_share": round(top_share, 4),
