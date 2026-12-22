@@ -43,7 +43,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
 2. **Workspace.** A folder for this product's voice data. Default: `./customer-voice`. It will hold copies of calls and emails, so keep it out of any shared or pushed repo; add it to `.gitignore` if it sits inside one.
 3. **Your team.** Product name, your company's email domains, and the first names of the people who talk to customers (sales, success, solutions, product). Ask in free text.
 4. **Conversations.** One multi-select question. Offer each connector this session actually has (look at your tools: call recorders such as Gong, Granola, Zoom, Fathom; Slack; Gmail or Outlook; support or CRM tools such as Zendesk, Intercom, HubSpot, Salesforce), plus "Files I export into a folder". Name only connectors you can see. For each pick, ask how far back to pull (30, 90 or 180 days, 90 recommended).
-   - Files: one folder per kind under `sources/` (calls, email, slack, tickets). The script reads `.vtt`, `.srt`, `.txt`, `.md`, transcript `.json` (Granola, Gong, generic), `.eml`, `.mbox`, a Slack export folder (`channels.json` plus a folder per channel) and `.csv` (tickets or CRM notes: it finds the date, account, subject and body columns)
+   - Files: one folder per kind under `sources/` (calls, email, slack, tickets). The script reads `.vtt`, `.srt`, `.txt`, `.md`, transcript `.json` (Granola, Gong, generic), `.eml`, `.mbox`, a Slack export folder (`channels.json` plus a folder per channel) and `.csv` (tickets or CRM notes: it finds the date, account, subject and body columns). It does not read PDFs, Word files or images: ask for their text as `.txt` or `.md` instead
    - Connectors: write each as `{"path": "sources/<name>", "connector": "<name>", "kind": "<kind>", "since": "YYYY-MM-DD"}` in `sources`. `kind` is `call`, `email`, `slack`, `ticket` or `note` (CRM notes); it sets the channel weight. Leave it out for a connector that returns several kinds and put it in each file instead
 5. **What to weigh on.** One AskUserQuestion call with two multi-select questions. Say that a need always ranks by how many accounts raise it, and these only decide which accounts and mentions count more:
    - "Which facts about an account should make its needs rank higher?" Options: Revenue (ARR for customers, deal size for POCs and prospects); Tier (your own account tiers); Deal stage (customer, POC, prospect, churned, lost); None, every account counts the same
@@ -79,7 +79,7 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
    ```
 
    `kind` is `call`, `email`, `slack`, `ticket` or `note`. For Slack the title is the channel alone, `#channel-name`: it matches the document to its account. The addresses tell your team from the customer. For emails and tickets one entry per message or comment, with the sender as speaker. Copy text exactly as the tool returns it: the quote check compares against these files.
-3. Set each connector's `since` to today. Run `voice.py ingest` and show its output, with every `skipped`, `check`, `date not read` and `accounts file` line.
+3. Set each connector's `since` to today. Run `voice.py ingest` and show its output, with every `skipped`, `check`, `date not read` and `accounts file` line. Files of a type it does not read are not counted: tell the user which, and ask for their text as `.txt` or `.md` in place of the originals.
 4. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then run `voice.py ingest` again: accounts are matched only there.
 
 ## C. Read
@@ -99,7 +99,7 @@ The theme list keeps names stable between runs, so the same need is counted as o
 ## E. Build
 
 1. Run `voice.py build`. It writes `report.html` and `summary.md` in the workspace.
-2. Reply with the top 5 themes from `summary.md` (theme, accounts, ARR, pipeline), then the open promises, revenue at risk and lost-deal gaps, each one line, then the report path. Say how many items the quote check refused and how many documents are unread or unassigned.
+2. Reply with the top 5 themes from `summary.md` (theme, accounts, ARR, pipeline), then the open promises, revenue at risk and lost-deal gaps, each one line, then the report path. Say how many items the quote check refused and how many documents are unread or unassigned, and how many files are of a type ingest does not read.
 3. Point out a theme marked "one loud account" before the user acts on it.
 
 ## F. Answer from the data

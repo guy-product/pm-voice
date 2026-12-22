@@ -11,7 +11,9 @@ Put exported files under the workspace's `sources/` folder, one folder per kind,
 
 Connectors: the setup offers each one your session has (call recorders, Slack, Gmail or Outlook, CRM and support tools). Claude reads them with their read tools only and saves each record as a JSON file in the same format as above, with a `kind` (`call`, `email`, `slack`, `ticket` or `note`), so the rest of the pipeline is the same for files and connectors.
 
-Ingest names everything it could not read: files and messages it skipped, dates it could not read, and values in the accounts file it left out. A document with no date never loses weight with age.
+Ingest names everything it could not read: files of any other type, files and messages it skipped, dates it could not read, and values in the accounts file it left out. A document with no date never loses weight with age.
+
+Files of any other type, such as `.pdf`, `.docx`, `.png` and `.jpg`, are not read and not counted. Ingest names them by type with a count, and the summary and the report's Coverage tab count them. To include one, export or copy its text into a `.txt` or `.md` file, put that in the same folder in place of the original, and run ingest again. A folder whose source entry has a `kind` also reads plain text files with any other extension. Hidden files and system files such as `Thumbs.db` are ignored without a message.
 
 ## Matching documents to accounts
 

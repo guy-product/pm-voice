@@ -3,6 +3,7 @@ __pycache__/
 # workspace output: rebuilt by voice.py ingest and build
 **/.voice/docs/
 **/.voice/docs.jsonl
+**/.voice/other_files.json
 **/.voice/items.jsonl
 **/.voice/rejected.jsonl
 **/.voice/sentiment.json

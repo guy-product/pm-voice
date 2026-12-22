@@ -604,6 +604,46 @@ def read_file(path: Path, base: Path, kind: str | None, skipped: list[str], conn
     return docs
 
 
+NO_SOURCE = {"thumbs.db", "desktop.ini"}
+
+
+def no_source(p: Path) -> bool:
+    """A file the system or an editor left behind, which nobody put there to be read."""
+    return p.name.startswith((".", "~$")) or p.name.lower() in NO_SOURCE
+
+
+def is_text(path: Path) -> bool:
+    data = path.read_bytes()
+    if b"\0" in data or data.startswith(b"%PDF"):
+        return False
+    try:
+        data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+def other_files_in(root: Path, others: set[Path]) -> list[Path]:
+    """Every file of a type no reader takes under a folder that one reader takes whole."""
+    found = []
+    for p in sorted(root.iterdir()):
+        if no_source(p) or p.resolve() in others:
+            continue
+        if p.is_dir():
+            found += other_files_in(p, others)
+        elif p.suffix.lower() not in KIND_BY_EXT:
+            found.append(p)
+    return found
+
+
+def by_type(paths: list[str]) -> dict[str, list[str]]:
+    """The files by extension, the most frequent first."""
+    types: dict[str, list[str]] = {}
+    for p in sorted(paths):
+        types.setdefault(Path(p).suffix.lower() or "no extension", []).append(p)
+    return dict(sorted(types.items(), key=lambda t: (-len(t[1]), t[0])))
+
+
 def settle_ids(docs: list[Doc], read: dict) -> None:
     """Keep the id a numbered entry was read under when its place in the file shifts, and make every id unique.
     read: the ids Claude has a reading for, each with the text hash it was read at (None: not recorded)."""
@@ -621,8 +661,12 @@ def settle_ids(docs: list[Doc], read: dict) -> None:
         used.add(d.id)
 
 
-def collect(base: Path, sources: list[dict], account_of=None, read: dict | None = None) -> tuple[list[Doc], list[str]]:
-    """account_of(doc) names the account a document belongs to, so the same text sent by two accounts counts for both."""
+def collect(base: Path, sources: list[dict], account_of=None, read: dict | None = None,
+            other: list[str] | None = None, own: tuple[Path, ...] = ()) -> tuple[list[Doc], list[str]]:
+    """account_of(doc) names the account a document belongs to, so the same text sent by two accounts counts for both.
+    other: takes the path of every file of a type ingest does not read. own: the files build writes, never a source."""
+    other = [] if other is None else other
+    mine = {p.resolve() for p in own}
     docs: list[Doc] = []
     skipped: list[str] = []
     base = base.resolve()  # a symlinked or ".." path must match the resolved source folders below
@@ -646,24 +690,29 @@ def collect(base: Path, sources: list[dict], account_of=None, read: dict | None 
                     if src.get("connector"):
                         doc.connector = src["connector"]
                     docs.append(finish(doc, f"{doc.title.lstrip('#')}-{doc.date}"))
+                other += [rel_path(p, base) for p in other_files_in(d, others)]
                 continue
             if d.is_file():
                 files = [d]
             else:
-                files = sorted(p for p in d.iterdir() if not p.name.startswith("."))
+                files = sorted(p for p in d.iterdir() if not no_source(p))
             for p in files:
-                if p.resolve() in others:
+                if p.resolve() in others | mine:
                     continue
                 if p.is_dir():
                     stack.append(p)
                     continue
                 before = len(skipped)
                 try:
+                    # a folder with a kind reads plain text of any extension
+                    if p.suffix.lower() not in KIND_BY_EXT and not (kind and is_text(p)):
+                        other.append(rel_path(p, base))
+                        continue
                     got = read_file(p, base, kind, skipped, src.get("connector", ""))
                 except Exception as e:  # one bad file never stops the run
                     skipped.append(f"{rel_path(p, base)}: {type(e).__name__}: {e}")
                     continue
-                if not got and len(skipped) == before and p.suffix.lower() not in (".png", ".jpg", ".pdf"):
+                if not got and len(skipped) == before:
                     skipped.append(f"{rel_path(p, base)}: no readable text")
                 for doc in got:
                     if src.get("connector") and not doc.connector:
