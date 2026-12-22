@@ -13,7 +13,7 @@ Setup asks what you want to weigh on, where that data comes from, and then how m
 
 Stage also fills the POCs, Lost deals and Risk tabs, so setup offers to collect it for those tabs even when you do not weigh on it.
 
-The values below apply to the factors that are on. The report's Weights panel moves them live; the config keeps the values you return to.
+The values below apply to the factors that are on. The report's Weights panel moves them live, except `source` and `type`, which have no slider and change only in the config; the config keeps the values you return to.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

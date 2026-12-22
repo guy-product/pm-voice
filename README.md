@@ -7,7 +7,7 @@ pm-voice reads every customer call, email, Slack thread and ticket you give it a
 What it does for you:
 
 - **Ranks needs by accounts, not noise.** Each account counts once per theme, however many calls, emails and threads repeat it. A theme that rests mostly on one account says so
-- **Weighs only what you choose.** Setup explains what it needs, asks what to weigh on (revenue, tier, stage, recency, severity, channel, or none of them) and where that data lives: your CRM, a spreadsheet, typed in, or read from the conversations. Sliders in the report move what is on
+- **Weighs only what you choose.** Setup explains what it needs, asks what to weigh on (revenue, tier, stage, recency, severity, channel, or none of them) and where that data lives: your CRM, a spreadsheet, typed in, or read from the conversations. Sliders in the report move what is on, except channel, which changes only in the config
 - **Tracks promises.** What your team committed to, to whom and by when, and which promises slipped or fall after the renewal date
 - **Follows POCs.** Each POC's success criteria and their latest status, its blockers and the competitors in play
 - **Explains lost deals.** Gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed
