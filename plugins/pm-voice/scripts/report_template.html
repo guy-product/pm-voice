@@ -254,9 +254,10 @@ function viewAccounts(items) {
 }
 
 function itemById(id) { return DATA.items.find(i => i.id === id); }
-function viewPromises() {
-  const ps = DATA.views.promises.filter(p => (!state.account || p.account === state.account));
-  if (!ps.length) return `<div class="empty">No promises found.</div>`;
+function viewPromises(items) {
+  const shown = new Set(items.map(i => i.id));
+  const ps = DATA.views.promises.filter(p => p.ids.some(id => shown.has(id)));
+  if (!ps.length) return `<div class="empty">No promises match these filters.</div>`;
   const rank = {overdue: 0, open: 1, kept: 2};
   const body = ps.sort((a, b) => rank[a.state] - rank[b.state] || (a.due || "9").localeCompare(b.due || "9")).map(p => {
     const notes = [p.slipped ? `slipped from ${esc(p.first_due)}` : "", p.after_renewal ? "due after renewal" : "", p.times > 1 ? `said ${p.times} times` : ""].filter(Boolean);
@@ -269,10 +270,11 @@ function viewPromises() {
 }
 
 function viewPOCs(items) {
-  const pocs = Object.entries(DATA.accounts).filter(([a, r]) => r.stage === "poc" && (!state.account || a === state.account));
-  if (!pocs.length) return `<div class="empty">No accounts in the poc stage.</div>`;
+  const pocs = Object.entries(DATA.accounts).filter(([a, r]) => r.stage === "poc" && state.stage.has("poc") && (!state.account || a === state.account));
+  if (!pocs.length) return `<div class="empty">No accounts in the poc stage match these filters.</div>`;
+  const shown = new Set(items.map(i => i.id));
   return pocs.map(([a, r]) => {
-    const crit = DATA.views.poc[a] || [];
+    const crit = (DATA.views.poc[a] || []).filter(c => c.ids.some(id => shown.has(id)));
     const blocks = items.filter(i => i.account === a && (i.type === "blocker" || i.type === "objection"));
     const comps = items.filter(i => i.account === a && i.type === "competitor");
     const st = s => s === "met" ? '<span class="ok">met</span>' : s === "failed" ? '<span class="bad">failed</span>' : '<span class="warn">open</span>';
@@ -283,9 +285,16 @@ function viewPOCs(items) {
   }).join("");
 }
 
-function viewCompetitors() {
-  const cs = DATA.views.competitors;
-  if (!cs.length) return `<div class="empty">No competitor mentions.</div>`;
+function viewCompetitors(items) {
+  const byId = new Map(items.map(i => [i.id, i]));
+  const sum = (accts, stages, key) => accts.reduce((s, a) => { const r = DATA.accounts[a] || {}; return s + (stages.includes(r.stage) ? r[key] || 0 : 0); }, 0);
+  const cs = DATA.views.competitors.map(c => {
+    const ids = c.items.filter(id => byId.has(id)), said = new Set(ids.map(id => byId.get(id).account));
+    const accounts = c.accounts.filter(a => said.has(a));
+    return {competitor: c.competitor, items: ids, accounts, lost_to: c.lost_to.filter(a => said.has(a)),
+            arr: sum(accounts, ["customer"], "arr"), pipeline: sum(accounts, ["poc", "prospect"], "potential_arr")};
+  }).filter(c => c.items.length).sort((a, b) => b.accounts.length - a.accounts.length);
+  if (!cs.length) return `<div class="empty">No competitor mentions match these filters.</div>`;
   const body = cs.map(c => {
     let h = `<tr class="row" data-k="c:${esc(c.competitor)}"><td><b>${esc(c.competitor)}</b></td><td><div class="chips">${c.accounts.map(stageChip).join("")}</div></td>
       <td class="num">${money(c.arr)}</td><td class="num">${money(c.pipeline)}</td><td>${c.lost_to.length ? `<span class="bad">${c.lost_to.map(esc).join(", ")}</span>` : ""}</td></tr>`;
@@ -296,22 +305,30 @@ function viewCompetitors() {
 }
 
 function viewLost(items) {
-  const g = DATA.views.lost_gaps;
+  const g = DATA.views.lost_gaps.map(r => {
+    const said = new Set(items.filter(i => i.theme === r.theme && DATA.gap_types.includes(i.type)).map(i => i.account));
+    const lost = r.lost_accounts.filter(a => said.has(a));
+    return {theme: r.theme, lost_accounts: lost, won_accounts: r.won_accounts.filter(a => said.has(a)),
+            lost_money: lost.reduce((s, a) => s + (DATA.accounts[a].arr || DATA.accounts[a].potential_arr || 0), 0)};
+  }).filter(r => r.lost_accounts.length).sort((a, b) => b.lost_money - a.lost_money);
   const rows = g.map(r => {
     let h = `<tr class="row" data-k="g:${esc(r.theme)}"><td><b>${esc(r.theme)}</b></td><td><div class="chips">${r.lost_accounts.map(stageChip).join("")}</div></td><td class="num">${money(r.lost_money)}</td>
       <td>${r.won_accounts.length ? `<div class="chips">${r.won_accounts.map(stageChip).join("")}</div>` : '<span class="muted">none</span>'}</td></tr>`;
     if (state.open.has("g:" + r.theme)) h += `<tr class="detail"><td colspan="4">${items.filter(i => i.theme === r.theme).map(quoteHTML).join("")}</td></tr>`;
     return h;
   }).join("");
-  const bl = DATA.views.blockers.filter(b => !state.account || b.account === state.account);
-  return `<div class="card"><table><thead><tr><th>Gap</th><th>Raised by lost or churned</th><th class="num">Money lost</th><th>Also raised by customers</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No lost or churned accounts raised a gap.</td></tr>'}</tbody></table></div>
+  const shown = new Set(items.map(i => i.id));
+  const bl = DATA.views.blockers.filter(b => shown.has(b.id));
+  return `<div class="card"><table><thead><tr><th>Gap</th><th>Raised by lost or churned</th><th class="num">Money lost</th><th>Also raised by customers</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No lost or churned account that matches these filters raised a gap.</td></tr>'}</tbody></table></div>
     <p class="muted">A gap raised in a lost deal is not proof it lost the deal. Customers who stayed while raising it show how much it really costs.</p>
     <details class="card"><summary>Every deal blocker (${bl.length})</summary><div class="pad">${bl.map(b => quoteHTML(itemById(b.id))).join("") || '<p class="muted">None.</p>'}</div></details>`;
 }
 
-function viewRisk() {
-  const r = DATA.views.at_risk;
-  if (!r.length) return `<div class="empty">No customer renewing within ${DATA.risk_window_days} days shows churn signals or negative sentiment.</div>`;
+function viewRisk(items) {
+  // a row is about the whole account: a date or a search keeps the accounts with a matching item
+  const said = state.since || state.text ? new Set(items.map(i => i.account)) : null;
+  const r = DATA.views.at_risk.filter(x => state.stage.has("customer") && (!state.account || x.account === state.account) && (!said || said.has(x.account)));
+  if (!r.length) return `<div class="empty">No customer that matches these filters and renews within ${DATA.risk_window_days} days shows churn signals or negative sentiment.</div>`;
   return `<div class="card"><table><thead><tr><th>Account</th><th class="num">ARR</th><th>Renewal</th><th>Sentiment</th><th class="num">Churn signals</th><th>Drivers</th></tr></thead><tbody>${r.map(x => `<tr><td>${stageChip(x.account)}</td><td class="num">${money(x.arr)}</td><td>${esc(x.renewal)} <span class="warn">(${x.renewal_in_days} days)</span></td><td>${x.sentiment ?? ""}</td><td class="num">${x.churn_signals}</td><td>${x.drivers.map(esc).join("<br>")}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted">Customers renewing within ${DATA.risk_window_days} days that show a churn signal or below-zero sentiment. Total ARR: <b>${money(r.reduce((s, x) => s + x.arr, 0))}</b>.</p>`;
 }
@@ -323,6 +340,9 @@ function viewCoverage() {
     <p><b>${DATA.items.length}</b> items passed the quote check. <b>${c.refused.length}</b> were refused.</p></div>
     ${c.refused.length ? `<details class="card"><summary>Refused by the quote check (${c.refused.length})</summary><div class="pad"><table>${c.refused.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.why)}</td><td class="muted">${esc(r.quote || "")}</td></tr>`).join("")}</table></div></details>` : ""}
     ${c.unassigned.length ? `<details class="card"><summary>No account matched (${c.unassigned.length})</summary><div class="pad">${c.unassigned.map(esc).join("<br>")}</div></details>` : ""}
+    ${c.undated.length ? `<details class="card"><summary>No date read, so never faded with age (${c.undated.length})</summary><div class="pad">${c.undated.map(esc).join("<br>")}</div></details>` : ""}
+    ${c.account_problems.length ? `<details class="card"><summary>Values in the accounts file that could not be read (${c.account_problems.length})</summary><div class="pad">${c.account_problems.map(esc).join("<br>")}</div></details>` : ""}
+    ${c.old_readings.length ? `<details class="card"><summary>Old readings not used: their document changed or left the sources (${c.old_readings.length})</summary><div class="pad">${c.old_readings.map(esc).join("<br>")}</div></details>` : ""}
     ${c.unread.length ? `<details class="card"><summary>Not read yet (${c.unread.length})</summary><div class="pad">${c.unread.map(esc).join("<br>")}</div></details>` : ""}
     ${c.new_theme_names.length ? `<details class="card"><summary>Theme names not yet on the list (${c.new_theme_names.length})</summary><div class="pad">${c.new_theme_names.map(esc).join("<br>")}</div></details>` : ""}
     <details class="card"><summary>Documents (${DATA.docs.length})</summary><div class="pad"><table>${DATA.docs.map(d => `<tr><td class="num">${esc(d.date)}</td><td>${esc(d.kind)}</td><td>${esc(d.account || "unassigned")}</td><td>${esc(d.title)}</td><td class="muted">${esc(d.path)}</td></tr>`).join("")}</table></div></details>`;
