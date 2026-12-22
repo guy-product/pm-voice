@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -68,7 +69,8 @@ class WS:
             if unknown:
                 die(f"weigh_on has {unknown}; use any of {FACTORS}")
         self.weights = apply_weigh_on(merged_weights(self.cfg.get("weights")), self.weigh_on)
-        self.accounts = load_accounts(self.root / self.cfg.get("accounts_file", "accounts.csv"))
+        self.account_problems: list[str] = []
+        self.accounts = load_accounts(self.root / self.cfg.get("accounts_file", "accounts.csv"), self.account_problems)
         v = self.cfg.get("vendor", {})
         self.vendor_name = (v.get("name") or "").lower()
         self.vendor_domains = [d.lower().lstrip("@") for d in v.get("domains", [])]
@@ -80,15 +82,27 @@ class WS:
         return self.state / name
 
     def is_vendor(self, who: str) -> bool:
-        w = (who or "").lower()
+        w = (who or "").lower().strip()
         if not w:
             return False
-        if self.vendor_name and self.vendor_name in w:
+        if self.vendor_name and has_words(self.vendor_name, w):
             return True
-        if any(w.endswith("@" + d) or ("@" + d) in w for d in self.vendor_domains):
+        if self.on_vendor_domain(w):
             return True
-        first = re.split(r"[\s(<@]", w.strip())[0]
-        return any(first == p or w.startswith(p) for p in self.vendor_people)
+        # whole names only: "Dan" is not Daniela and not Dan-Ola
+        return any(re.match(re.escape(p) + r"(?!\w|-\w)", w) for p in self.vendor_people)
+
+    def on_vendor_domain(self, who: str) -> bool:
+        return any(re.search("@" + re.escape(d) + r"(?![\w-]|\.\w)", (who or "").lower()) for d in self.vendor_domains)
+
+    def is_vendor_turn(self, t: dict) -> bool:
+        """Whose side said this turn: by the speaker's name, or by the address the source gives for them."""
+        return self.is_vendor(t["speaker"]) or self.on_vendor_domain(t.get("email", ""))
+
+
+def has_words(words: str, text: str) -> bool:
+    """words stands in text as whole words, not as part of a longer one."""
+    return re.search(r"(?<!\w)" + re.escape(words) + r"(?!\w)", text) is not None
 
 
 def to_int(s) -> int | None:
@@ -102,23 +116,48 @@ def to_int(s) -> int | None:
     return int(n)
 
 
-def load_accounts(p: Path) -> dict:
+def iso_date(s: str) -> str:
+    """The date when it is a real YYYY-MM-DD date, else nothing."""
+    try:
+        return s if re.match(r"^\d{4}-\d\d-\d\d$", s) and date.fromisoformat(s) else ""
+    except ValueError:
+        return ""
+
+
+def load_accounts(p: Path, problems: list[str]) -> dict:
+    """The accounts by name. A value that cannot be read is left out and named in problems."""
     if not p.exists():
         return {}
     acc = {}
-    with p.open(encoding="utf-8-sig", newline="") as f:
+    try:
+        text = p.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        die(f"{p} is not saved as UTF-8. In Excel use Save As, 'CSV UTF-8 (Comma delimited)', then run this again")
+    with io.StringIO(text, newline="") as f:
         for row in csv.DictReader(f):
             row = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
             name = row.get("account") or row.get("name")
             if not name:
                 continue
             stage = (row.get("stage") or "customer").lower()
+
+            def bad(col: str, want: str) -> None:
+                if row.get(col, "").lower() not in ("", "-", "n/a", "na", "none"):
+                    problems.append(f"{name}: {col} {row[col]!r} is not {want}")
+
+            if stage not in STAGES:
+                bad("stage", f"one of {', '.join(STAGES)}, so it counts as customer")
+            for col in ("tier", "arr", "potential_arr"):
+                if to_int(row.get(col)) is None:
+                    bad(col, "a plain number, so it is left out" if col == "tier" else "a plain number such as 420000 or 420K, so it is left out")
+            if not iso_date(row.get("renewal", "")):
+                bad("renewal", "a YYYY-MM-DD date, so it is left out")
             acc[name] = {
                 "stage": stage if stage in STAGES else "customer",
                 "tier": to_int(row.get("tier")),
                 "arr": to_int(row.get("arr")),
                 "potential_arr": to_int(row.get("potential_arr")),
-                "renewal": row.get("renewal", ""),
+                "renewal": iso_date(row.get("renewal", "")),
                 "domains": [d.strip().lower() for d in re.split(r"[;,\s]+", row.get("domains", "")) if d.strip()],
                 "slack_channels": [c.strip().lstrip("#").lower() for c in re.split(r"[;,\s]+", row.get("slack_channels", "")) if c.strip()],
                 "aliases": [a.strip() for a in re.split(r"[;|]", row.get("aliases", "")) if a.strip()],
@@ -140,7 +179,7 @@ def match_account(doc: Doc, ws: WS) -> tuple[str, str]:
             if ch in r["slack_channels"]:
                 return a, "slack channel"
     hits = {}
-    for p in doc.participants + [t.speaker for t in doc.turns]:
+    for p in doc.participants + [t.email or t.speaker for t in doc.turns]:
         for dom in re.findall(r"@([\w.-]+)", p.lower()):
             for a, r in accts.items():
                 if dom in r["domains"]:
@@ -150,6 +189,10 @@ def match_account(doc: Doc, ws: WS) -> tuple[str, str]:
     hay = " ".join([doc.title, doc.path, " ".join(doc.participants)]).lower()
     named = [a for a, r in accts.items()
              if any(re.search(r"\b" + re.escape(x.lower()) + r"\b", hay) for x in [a] + r["aliases"])]
+    if not named:  # a file name joins the words of a name with hyphens or underscores
+        def spaced(s: str) -> str:
+            return re.sub(r"[\s_-]+", " ", s.lower())
+        named = [a for a, r in accts.items() if any(has_words(spaced(x), spaced(hay)) for x in [a] + r["aliases"])]
     if len(named) == 1:
         return named[0], "name in title or attendees"
     if hits:
@@ -200,7 +243,7 @@ def doc_text_file(doc: Doc, ws: WS) -> str:
             f"{p} [{'your team' if ws.is_vendor(p) else 'customer'}]" for p in doc.participants))
     lines.append("")
     for i, t in enumerate(doc.turns):
-        side = "your team" if ws.is_vendor(t.speaker) else ("customer" if t.speaker else "unknown")
+        side = "your team" if ws.is_vendor_turn(vars(t)) else ("customer" if t.speaker else "unknown")
         at = f" {t.at}" if t.at else ""
         lines.append(f"[{i}]{at} {t.speaker or '(no speaker)'} ({side}): {t.text}")
     return "\n".join(lines) + "\n"
@@ -208,7 +251,8 @@ def doc_text_file(doc: Doc, ws: WS) -> str:
 
 def cmd_ingest(ws: WS, args) -> None:
     sources = [s for s in ws.cfg.get("sources", [{"path": "sources"}]) if s.get("path")]
-    docs, skipped = collect(ws.root, sources)
+    read = {p.stem: read_items_file(p).get("doc_hash") for p in ws.path("items").glob("*.json")}
+    docs, skipped = collect(ws.root, sources, lambda d: match_account(d, ws)[0], read)
     for d in docs:
         d.account, d.account_how = match_account(d, ws)
     docs.sort(key=lambda d: (d.date, d.path))
@@ -233,27 +277,55 @@ def cmd_ingest(ws: WS, args) -> None:
         out("Accounts with no documents: " + ", ".join(missing))
     un = [d for d in docs if not d.account]
     for d in un:
-        out(f"  unassigned: {d.path} ({d.title}). Add a domain, alias or Slack channel to accounts.csv, or an 'Account:' line")
+        out(f"  unassigned: {d.path} ({d.title}). Add a domain, alias or Slack channel to accounts.csv, or an 'Account:' line, then run ingest again")
+    show_undated(docs)
+    for d in docs:
+        for n in d.notes:
+            out(f"  check: {d.path}: {n}")
+    show_account_problems(ws)
     for s in skipped:
         out(f"  skipped: {s}")
     todo = pending(ws, docs)
     out(f"Left for Claude to read: {len(todo)} of {len(docs)}")
 
 
+def show_undated(docs: list[Doc]) -> None:
+    """One line per source file whose dates are missing or not YYYY-MM-DD."""
+    files: dict[str, list[Doc]] = {}
+    for d in docs:
+        if d.date_raw or not d.date:
+            files.setdefault(d.path.split("#")[0], []).append(d)
+    for path, ds in files.items():
+        raw = next((d.date_raw for d in ds if d.date_raw), "")
+        why = f"the date {raw!r} is not YYYY-MM-DD" if raw else "it gives no date"
+        got = f"{ds[0].date} from the file name is used" if ds[0].date else "it stays undated and never loses weight with age"
+        out(f"  date not read: {path}{f' ({len(ds)} entries)' if len(ds) > 1 else ''}: {why}, so {got}")
+
+
+def show_account_problems(ws: WS) -> None:
+    for p in ws.account_problems:
+        out(f"  accounts file: {p}")
+
+
 def load_docs(ws: WS) -> list[Doc]:
     p = ws.path("docs.jsonl")
     if not p.exists():
         die("no documents yet. Run: voice.py ingest")
-    return [Doc.from_json(json.loads(l)) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    # not splitlines(): it also splits on U+2028 and U+0085, which can stand inside a JSON string
+    return [Doc.from_json(json.loads(l)) for l in p.read_text(encoding="utf-8").split("\n") if l.strip()]
 
 
 def read_items_file(p: Path) -> dict:
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as e:
+    except ValueError as e:
         return {"error": f"not valid JSON: {e}"}
     if isinstance(data, list):
         data = {"items": data}
+    if not isinstance(data, dict):
+        return {"error": "the file is not a JSON object"}
+    if not isinstance(data.get("items", []), list):
+        return {"error": "items is not a list"}
     return data
 
 
