@@ -111,4 +111,4 @@ Answer questions from `.voice/data.json` (items, ranked themes, views) and `.voi
 - Wrong item: `voice.py review reject <item id> "<why>"` (ids are in the report, `doc:n`)
 - Item in the wrong theme: `voice.py review move <item id> "<theme>"`
 - Two themes are one: `voice.py review merge "<from>" "<to>"`; rename with `review rename`
-- Then `voice.py build`. Reviews are kept in `.voice/review.json` and survive every rebuild
+- Then `voice.py build`. Reviews are kept in `.voice/review.json` and survive every rebuild. After an edit to the source, a decision carries over when exactly one item in the new reading has the same type and quote. Show the user every `review decision on ...` line: that decision is not applied, so ask whether to make it again on the new item

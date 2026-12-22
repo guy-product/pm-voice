@@ -146,6 +146,92 @@ class TestThemesAndReview(SmallWorkspace):
         self.assertEqual(self.themes(), ["D"])
 
 
+class TestReviewAcrossEdits(SmallWorkspace):
+    """An edit gives a document a new id. A decision follows it when one item there has the same type and quote."""
+    TEXT = "Ana: We need the payroll export.\nAna: We need the hours file.\n"
+    A, B = item("need the payroll export", "A"), item("need the hours file", "B")
+
+    def setUp(self):
+        super().setUp()
+        self.source("a.txt", self.TEXT)
+        self.ingest()
+        self.old = self.read("a.txt", self.A, self.B)
+
+    def edit(self, *items, name="a.txt", text="") -> None:
+        self.source(name, text or self.TEXT + "Ana: Thanks a lot.\n")
+        self.ingest()
+        if items:
+            self.assertNotEqual(self.read(name, *items), self.old)
+
+    def themes(self) -> list[str]:
+        return sorted(i["theme"] for i in self.verify()[0])
+
+    def test_a_reject_and_a_move_follow_the_document(self):  # u06-M26
+        self.run_voice("review", "reject", f"{self.old}:0", "wrong")
+        self.run_voice("review", "move", f"{self.old}:1", "Moved")
+        self.edit(self.B, {**self.A, "theme": "Another name"})
+        self.assertEqual(self.themes(), ["Moved"])
+        self.assertNotIn("review decision", self.run_voice("build"))
+        self.edit(self.A, self.B, text=self.TEXT + "Ana: And a second edit.\n")
+        self.assertEqual(self.themes(), ["Moved"])
+        self.run_voice("review", "unreject", f"{self.old}:0")
+        self.assertEqual(self.themes(), ["A", "Moved"])
+
+    def test_a_decision_from_an_earlier_version_follows_too(self):  # u06-M26
+        (self.ws / ".voice" / "review.json").write_text(json.dumps({"rejected": {f"{self.old}:0": "wrong"}, "moved": {}}), encoding="utf-8")
+        self.edit(self.B, self.A)
+        self.assertEqual(self.themes(), ["B"])
+
+    def test_two_matches_or_none_are_named_and_not_guessed(self):  # u06-M26
+        self.run_voice("review", "reject", f"{self.old}:0", "wrong")
+        self.edit(self.A, {**self.A, "theme": "A2"}, self.B)
+        self.assertEqual(self.themes(), ["A", "A2", "B"])
+        for cmd in ("verify", "build"):
+            self.assertIn(f"review decision on {self.old}:0 fits 2 items in the new reading of a.txt", self.run_voice(cmd).replace("sources/", ""))
+        self.edit({**self.A, "type": "pain"}, self.B, text=self.TEXT + "Ana: Bye.\n")
+        self.assertEqual(self.themes(), ["A", "B"])
+        self.assertIn(f"review decision on {self.old}:0 fits no item in the new reading", self.run_voice("verify"))
+
+    def test_the_same_words_in_another_file_are_left_alone(self):  # u06-M26 control
+        self.run_voice("review", "reject", f"{self.old}:0", "wrong")
+        self.source("b.txt", "Date: 2026-11-01\n\n" + self.TEXT)
+        self.ingest()
+        self.read("b.txt", self.A)
+        self.edit(self.A, self.B)
+        self.assertEqual([(i["theme"], i["path"]) for i in self.verify()[0]], [("B", "sources/a.txt"), ("A", "sources/b.txt")])
+        (self.ws / "sources" / "a.txt").unlink()
+        self.ingest()
+        self.assertEqual(self.themes(), ["A"])
+        self.assertIn(f"review decision on {self.old}:0 is not applied: its document is no longer in the sources", self.run_voice("verify"))
+
+    def test_a_decision_waits_for_the_new_reading(self):  # u06-M26
+        self.run_voice("review", "reject", f"{self.old}:0", "wrong")
+        self.edit()
+        self.assertIn(f"review decision on {self.old}:0 waits until sources/a.txt is read again", self.run_voice("verify"))
+
+    def test_the_newest_decision_wins(self):  # u06-M26
+        self.run_voice("review", "move", f"{self.old}:0", "First")
+        self.edit(self.A, self.B)
+        new = next(d.id for d in self.docs())
+        self.run_voice("review", "move", f"{new}:0", "Second")
+        self.assertEqual(self.themes(), ["B", "Second"])
+        self.edit(self.A, self.B, text=self.TEXT + "Ana: Bye.\n")
+        self.assertEqual(self.themes(), ["B", "Second"])
+
+    def test_rows_without_an_id_are_matched_in_the_whole_file(self):  # u06-M26
+        head, rows = "date,subject,body\n", ["2026-12-01,Hours,We need the hours file.\n", "2026-12-02,Pay,We need the payroll export.\n"]
+        self.source("n.csv", head + "".join(rows))
+        self.ingest()
+        old = self.read("n.csv#2", self.A)
+        self.read("n.csv#1", self.B)
+        self.run_voice("review", "reject", f"{old}:0", "wrong")
+        self.source("n.csv", head + "2026-12-03,New,We need the bulk edit.\n" + rows[0] + "2026-12-02,Pay,We need the payroll export. Please.\n")
+        self.ingest()
+        self.read("n.csv#3", self.A)
+        self.read("n.csv#1", item("need the bulk edit", "C"))
+        self.assertEqual(self.themes(), ["A", "B", "B", "C"])  # a.txt gives A and B, n.csv B and C
+
+
 class TestViews(SmallWorkspace):
     def test_praise_is_not_the_same_gap(self):  # u06-M14
         self.accounts("Globex,lost,1,,50000,,,,,,", "Acme,customer,1,100,,,,,,,", "Initech,customer,1,100,,,,,,,")
