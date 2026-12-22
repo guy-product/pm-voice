@@ -39,6 +39,6 @@ ARR share is the account's ARR, or potential ARR for POCs and prospects, over th
 - Competitors: accounts, customer ARR and pipeline where each is named, and the lost and churned accounts that named it, which does not prove it won them
 - Lost deals: gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed
 - Risk: customers renewing within the risk window with churn signals or below-zero sentiment
-- Coverage: documents read, quotes refused and why, documents with no account or no date, accounts file values that could not be read, files of a type ingest does not read, and old readings whose document changed or left the sources
+- Coverage: documents read, quotes refused and why, documents with no account or no date, accounts file values that could not be read, files ingest left out (a type it does not read, a file inside a Slack export, a Slack day with no message from a person), and old readings whose document changed or left the sources
 
 The filter bar works on every tab but Coverage. On Risk, a date or a search keeps the accounts with a matching item.

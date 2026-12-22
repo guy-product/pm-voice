@@ -335,7 +335,6 @@ function viewRisk(items) {
 
 function viewCoverage() {
   const c = DATA.coverage;
-  const other = Object.values(c.other_files);
   const byKind = {}; DATA.docs.forEach(d => byKind[d.kind] = (byKind[d.kind] || 0) + 1);
   return `<div class="card pad"><p><b>${c.read}</b> of ${c.docs} documents read. ${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")}.</p>
     <p><b>${DATA.items.length}</b> items passed the quote check. <b>${c.refused.length}</b> were refused.</p></div>
@@ -343,7 +342,10 @@ function viewCoverage() {
     ${c.unassigned.length ? `<details class="card"><summary>No account matched (${c.unassigned.length})</summary><div class="pad">${c.unassigned.map(esc).join("<br>")}</div></details>` : ""}
     ${c.undated.length ? `<details class="card"><summary>No date read, so never faded with age (${c.undated.length})</summary><div class="pad">${c.undated.map(esc).join("<br>")}</div></details>` : ""}
     ${c.account_problems.length ? `<details class="card"><summary>Values in the accounts file that could not be read (${c.account_problems.length})</summary><div class="pad">${c.account_problems.map(esc).join("<br>")}</div></details>` : ""}
-    ${other.length ? `<details class="card"><summary>Files of a type ingest does not read, so not counted (${other.flat().length}: ${esc(Object.entries(c.other_files).map(([ext, p]) => `${p.length} ${ext}`).join(", "))})</summary><div class="pad">${other.flat().map(esc).join("<br>")}</div></details>` : ""}
+    ${Object.entries(DATA.left_out).map(([why, title]) => {
+      const g = c.other_files.filter(x => x.why === why), paths = g.flatMap(x => x.paths);
+      return paths.length ? `<details class="card"><summary>${esc(title)} (${paths.length}: ${esc(g.map(x => `${x.paths.length} ${x.ext}`).join(", "))})</summary><div class="pad">${paths.map(esc).join("<br>")}</div></details>` : "";
+    }).join("")}
     ${c.old_readings.length ? `<details class="card"><summary>Old readings not used: their document changed or left the sources (${c.old_readings.length})</summary><div class="pad">${c.old_readings.map(esc).join("<br>")}</div></details>` : ""}
     ${c.unread.length ? `<details class="card"><summary>Not read yet (${c.unread.length})</summary><div class="pad">${c.unread.map(esc).join("<br>")}</div></details>` : ""}
     ${c.new_theme_names.length ? `<details class="card"><summary>Theme names not yet on the list (${c.new_theme_names.length})</summary><div class="pad">${c.new_theme_names.map(esc).join("<br>")}</div></details>` : ""}
