@@ -37,7 +37,7 @@ The report is one HTML file with tabs for themes, accounts, promises, POCs, comp
 Needs Python 3.10 or later. The example company ships with Claude's reading of it, so the report builds without Claude (`py -3` in place of `python3` on Windows):
 
 ```bash
-git clone https://github.com/guyproductmanagement-lab/pm-voice && cd pm-voice
+git clone https://github.com/guy-product/pm-voice && cd pm-voice
 python3 plugins/pm-voice/scripts/voice.py init demo --example
 python3 plugins/pm-voice/scripts/voice.py --ws demo ingest
 python3 plugins/pm-voice/scripts/voice.py --ws demo build
@@ -48,7 +48,7 @@ Open `demo/report.html`.
 For your own customers, install the plugin and say "set up customer voice" in Claude Code:
 
 ```bash
-claude plugin install pm-voice --marketplace guyproductmanagement-lab/pm-voice
+claude plugin install pm-voice --marketplace guy-product/pm-voice
 ```
 
 ## More
