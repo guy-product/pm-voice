@@ -126,6 +126,11 @@ def iso_date(s: str) -> str:
         return ""
 
 
+def said_on(at: str, doc_date: str) -> str:
+    """The day a line was said: its own date when the source gives one, else the document's. A ticket can run for years."""
+    return iso_date(at[:10]) if at[10:11] in ("", "T", " ") and iso_date(at[:10]) else doc_date
+
+
 def load_accounts(p: Path, problems: list[str]) -> dict:
     """The accounts by name. A value that cannot be read is left out and named in problems."""
     if not p.exists():
@@ -584,7 +589,7 @@ def verify(ws: WS) -> tuple[list[dict], list[dict], dict]:
                 "due": it.get("due") or "", "status": (it.get("status") or "").strip().lower(),
                 "area": (it.get("area") or "").strip(),
                 "account": acct, "stage": ws.accounts.get(acct, {}).get("stage", ""),
-                "kind": d.kind, "date": d.date, "title": d.title, "path": d.path,
+                "kind": d.kind, "date": said_on(turns[ti]["at"], d.date), "title": d.title, "path": d.path,
                 "at": turns[ti]["at"], "turn": ti,
             })
     return good, bad, sentiment

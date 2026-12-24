@@ -5,7 +5,7 @@ description: Aggregate what customers and POCs say across calls, emails, Slack a
 
 # voice
 
-The tool is `${CLAUDE_PLUGIN_ROOT}/scripts/voice.py` (Python 3.10+, standard library only). If that variable is empty, the script sits two folders up from this file, in `scripts/`. Run it with the first of `python3`, `python` or `py -3` that works. Below, `voice.py` means that command with `--ws <workspace>`.
+The tool is `${CLAUDE_PLUGIN_ROOT}/scripts/voice.py` (Python 3.10+, standard library only). If that variable is empty, the script sits two folders up from this file, in `scripts/`. Run it with the first that works: `py -3`, `python` on Windows; `python3`, `python` on Mac and Linux. Below, `voice.py` means that command with `--ws <workspace>`.
 
 You do the reading; the script does what must be exact: reading files, matching accounts, checking every quote, scoring and the report. Never write the report or the scores yourself, and never show the user a quote the script refused.
 
@@ -25,23 +25,20 @@ Try it on the example: `voice.py init <folder> --example`, then run B to E on th
 
 Ask with AskUserQuestion, at most 4 questions per call. Each question names what it is about and puts the recommended option first. Then write `voice.config.json` and `accounts.csv` (start from `voice.py init <folder>`).
 
-1. **Say what it needs.** Before the first question, show this and nothing else:
+1. **Workspace, with what it needs.** The first question asks for the folder, in an AskUserQuestion call of its own, and its `question` text is this, word for word. It is the only place the user learns what setup will ask for:
 
    ```text
    pm-voice needs four things. Only the first three are required.
+   1. Conversations: calls, emails, Slack threads, tickets or CRM notes, from tools connected here or files you export.
+   2. Your team: names and email domain, so your reps' words are never counted as customer voice.
+   3. Your accounts: the companies you talk to, with their email domains or Slack channels.
+   4. Weighing data, if you want it: revenue, tier, deal stage, renewal dates. Skip it and every account counts the same.
 
-   1. Conversations      call transcripts, emails, Slack threads, support tickets or CRM notes,
-                         from tools this session is connected to or from files you export
-   2. Your team          your people's names and your email domain, so your reps' words are
-                         never counted as customer voice
-   3. Your accounts      the companies you talk to, with their email domains or Slack channels,
-                         so each conversation lands on the right account
-   4. Weighing data      only for what you choose to weigh on: revenue, tier, deal stage,
-                         renewal dates. You can skip all of it and every account counts the same
+   First, which folder should hold the workspace? It will keep copies of customer conversations, so not a shared or pushed repo.
    ```
 
-2. **Workspace.** A folder for this product's voice data. Default: `./customer-voice`. It will hold copies of calls and emails, so keep it out of any shared or pushed repo; add it to `.gitignore` if it sits inside one.
-3. **Your team.** Product name, your company's email domains, and the first names of the people who talk to customers (sales, success, solutions, product). Ask in free text.
+2. **Make the folder.** Default: `./customer-voice`. Add it to `.gitignore` if it sits inside a repo.
+3. **Your team.** Product name, your company's email domains, and the first names of the people who talk to customers (sales, success, solutions, product). Ask in free text. Never suggest a product, company or domain taken from the account this session is signed in with.
 4. **Conversations.** One multi-select question. Offer each connector this session actually has (look at your tools: call recorders such as Gong, Granola, Zoom, Fathom; Slack; Gmail or Outlook; support or CRM tools such as Zendesk, Intercom, HubSpot, Salesforce), plus "Files I export into a folder". Name only connectors you can see. For each pick, ask how far back to pull (30, 90 or 180 days, 90 recommended).
    - Files: one folder per kind under `sources/` (calls, email, slack, tickets). The script reads `.vtt`, `.srt`, `.txt`, `.md`, transcript `.json` (Granola, Gong, generic), `.eml`, `.mbox`, a Slack export folder (`channels.json` plus a folder per channel) and `.csv` (tickets or CRM notes: it finds the date, account, subject and body columns). It does not read PDFs, Word files or images: ask for their text as `.txt` or `.md` instead
    - Connectors: write each as `{"path": "sources/<name>", "connector": "<name>", "kind": "<kind>", "since": "YYYY-MM-DD"}` in `sources`. `kind` is `call`, `email`, `slack`, `ticket` or `note` (CRM notes); it sets the channel weight. Leave it out for a connector that returns several kinds and put it in each file instead
@@ -70,15 +67,15 @@ Ask with AskUserQuestion, at most 4 questions per call. Each question names what
 ## B. Collect
 
 1. For each connector source in the config, pull what is new since its `since` date with that connector's read tools only. Never write, send, post or change anything in a connector.
-2. Save each call, email thread, Slack channel-day or ticket as one JSON file in the source's folder, named `YYYY-MM-DD-<short-title>.json`:
+2. Save each call, email thread, Slack channel-day or ticket as one JSON file in the source's folder, named after the tool's own id for it: `<kind>-<id>.json`, and `<channel>-YYYY-MM-DD.json` for a Slack channel-day. A record that was pulled before keeps its file: write it again in full over the old one. A second file for the same ticket or thread would count it twice.
 
    ```json
-   {"title": "...", "date": "YYYY-MM-DD", "account": "<if the tool names it>", "connector": "gong", "kind": "call",
+   {"title": "...", "date": "<day of the last message, YYYY-MM-DD>", "account": "<if the tool names it>", "connector": "gong", "kind": "call",
     "attendees": ["Name <address if the tool gives it> (Company, role)"],
     "transcript": [{"speaker": "Name", "start": "00:01:05", "text": "..."}]}
    ```
 
-   `kind` is `call`, `email`, `slack`, `ticket` or `note`. For Slack the title is the channel alone, `#channel-name`: it matches the document to its account. The addresses tell your team from the customer. For emails and tickets one entry per message or comment, with the sender as speaker. Copy text exactly as the tool returns it: the quote check compares against these files.
+   `kind` is `call`, `email`, `slack`, `ticket` or `note`. For Slack the title is the channel alone, `#channel-name`: it matches the document to its account. The addresses tell your team from the customer. For emails and tickets one entry per message or comment, with the sender as speaker and its full date and time in `start` (`2026-10-22T10:33:26Z`): each point is then dated by the day it was said, not by the ticket's last reply. Copy text exactly as the tool returns it: the quote check compares against these files.
 3. Set each connector's `since` to today. Run `voice.py ingest` and show its output, with every `skipped`, `check`, `date not read` and `accounts file` line. Files of a type it does not read are not counted: tell the user which, and ask for their text as `.txt` or `.md` in place of the originals. Files inside a Slack export are not counted either: offer to move them to another folder under `sources/`.
 4. Fix every unassigned document by adding a domain, alias or Slack channel to `accounts.csv`, or ask the user which account it is. Then run `voice.py ingest` again: accounts are matched only there.
 
