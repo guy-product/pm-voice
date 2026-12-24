@@ -28,6 +28,8 @@ account value     = stage weight x (1 + revenue weight x ARR share + tier weight
 strongest mention = type weight x severity factor x channel weight x relayed factor x 0.5^(age / half-life)
 ```
 
+Age runs from the day the line was said when the source dates each message, as a pulled ticket or email thread does. Otherwise it runs from the document's date.
+
 ARR share is the account's ARR, or potential ARR for POCs and prospects, over the largest account's. Praise, promises, competitor mentions and POC criteria have their own views and do not rank themes. The report's sliders run the same math in the browser; a test checks both give the same ranking.
 
 ## Views

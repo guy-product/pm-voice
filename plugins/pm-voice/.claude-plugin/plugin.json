@@ -1,6 +1,6 @@
 {
   "name": "pm-voice",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Aggregate what customers and POCs say across calls, emails, Slack and tickets into ranked pain points, requests, deal blockers, promises, competitor mentions and revenue at risk. Each account counts once per theme, weighted by revenue, tier, stage and recency you set at setup. Every point carries a word-for-word quote the script checks against the source.",
   "author": {
     "name": "guy-product"

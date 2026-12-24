@@ -323,5 +323,21 @@ class TestViews(SmallWorkspace):
         self.assertIn("| 1 | T | 0 |", self.summary)
 
 
+class TestDates(SmallWorkspace):
+    def test_a_point_is_dated_by_its_own_message(self):
+        self.config(vendor={"name": "", "domains": [], "people": ["Dan"]})
+        self.source("ticket-7.json", {"title": "#7", "date": "2026-12-01", "kind": "ticket", "transcript": [
+            {"speaker": "Ana", "start": "2023-07-05T21:56:32Z", "text": "We need alerts on a failure rate."},
+            {"speaker": "Dan", "start": "2026-11-20 09:00", "text": "We will add it next year."},
+            {"speaker": "Bo", "start": "00:01:05", "text": "Same need here for us."},
+            {"speaker": "Bo", "start": "2026-13-45", "text": "And one more need here."}]})
+        self.ingest()
+        self.read("ticket-7", item("alerts on a failure rate"), item("We will add it", type="promise"),
+                  item("Same need here"), item("one more need here"))
+        good, bad = self.verify()
+        self.assertEqual(bad, [])
+        self.assertEqual([i["date"] for i in good], ["2023-07-05", "2026-11-20", "2026-12-01", "2026-12-01"])
+
+
 if __name__ == "__main__":
     unittest.main()
