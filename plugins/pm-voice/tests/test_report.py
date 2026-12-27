@@ -32,6 +32,7 @@ class TestReportFilters(SmallWorkspace):
         one, flag = "Availability on schedule screen", "only Harborline Cafes</span>"
         self.assertIn(f"| {one} (only Harborline Cafes) |", (self.ws / "summary.md").read_text(encoding="utf-8"))
         self.assertIn(flag, self.view("Themes"))
+        self.assertNotIn("No other account raised this\">only Northgate Hotels", self.view("Themes", stage=["poc"]))  # a filter hides accounts, it does not remove them
         self.assertNotIn(flag, self.view("Themes", account="Harborline Cafes"))  # every theme is, once the reader picks an account
 
     def test_the_weights_panel_names_what_has_no_slider(self):

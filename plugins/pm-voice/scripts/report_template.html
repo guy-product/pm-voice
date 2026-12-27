@@ -205,6 +205,8 @@ function viewThemes(items) {
   const rows = score(items, DATA.accounts, W, DATA.today);
   if (!rows.length) return `<div class="empty">No themes match these filters.</div>`;
   const best = rows[0].score || 1;
+  const raisedBy = {};  // accounts per theme over all the data: a filter must not make a theme look like one account's
+  for (const r of score(DATA.items, DATA.accounts, W, DATA.today)) raisedBy[r.theme] = r.accounts;
   const body = rows.map((r, n) => {
     const its = items.filter(i => i.theme === r.theme);
     const accts = Object.keys(r.contrib).sort((a, b) => r.contrib[b] - r.contrib[a]);
@@ -212,7 +214,7 @@ function viewThemes(items) {
     const byType = {}; its.forEach(i => byType[i.type] = (byType[i.type] || 0) + 1);
     const desc = (DATA.themes[r.theme] || {}).description || "";
     let html = `<tr class="row" data-k="${esc(r.theme)}"><td class="num">${n + 1}</td>
-      <td><b>${esc(r.theme)}</b>${r.loud ? ` <span class="flag" title="One account gives most of this score">${Math.round(100 * r.topShare)}% from ${esc(r.topAccount)}</span>` : r.accounts === 1 && !state.account && DATA.accounts[r.topAccount] ? ` <span class="flag" title="No other account raised this">only ${esc(r.topAccount)}</span>` : ""}<div class="chips" style="margin-top:4px">${accts.map(stageChip).join("")}</div></td>
+      <td><b>${esc(r.theme)}</b>${r.loud ? ` <span class="flag" title="One account gives most of this score">${Math.round(100 * r.topShare)}% from ${esc(r.topAccount)}</span>` : raisedBy[r.theme] === 1 && !state.account && DATA.accounts[r.topAccount] ? ` <span class="flag" title="No other account raised this">only ${esc(r.topAccount)}</span>` : ""}<div class="chips" style="margin-top:4px">${accts.map(stageChip).join("")}</div></td>
       <td><div class="score"><span class="num">${Math.round(100 * r.score / best)}</span><div class="track"><div class="fill" style="width:${100 * r.score / best}%"></div></div></div></td>
       <td class="num">${r.accounts}</td><td class="num">${money(r.arr)}</td><td class="num">${money(r.pipeline)}</td><td class="num">${r.mentions}</td><td class="num">${esc(r.last)}</td></tr>`;
     if (open) {
