@@ -51,6 +51,8 @@ For your own customers, install the plugin and say "set up customer voice" in Cl
 claude plugin install pm-voice --marketplace guy-product/pm-voice
 ```
 
+Quotes are checked word by word, so the text must be in a language that puts spaces between words. Chinese, Japanese and Thai are not read yet.
+
 ## More
 
 [How it works](docs/how-it-works.md) · [Sources](docs/sources.md) · [Weights](docs/weights.md) · [Trust and privacy](docs/privacy.md)

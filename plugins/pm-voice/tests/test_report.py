@@ -24,6 +24,16 @@ class TestReportFilters(SmallWorkspace):
         sets = "".join(f"state.{k} = {'new Set(' + json.dumps(v) + ')' if k == 'stage' else json.dumps(v)};\n" for k, v in state.items())
         return self.run_js(sets + f"console.log(view{tab}(filtered()));")
 
+    def test_a_theme_only_one_account_raised_is_marked(self):
+        shutil.rmtree(self.ws)
+        self.run_voice("init", str(self.ws), "--example", ws=False)
+        self.ingest()
+        self.build()
+        one, flag = "Availability on schedule screen", "only Harborline Cafes</span>"
+        self.assertIn(f"| {one} (only Harborline Cafes) |", (self.ws / "summary.md").read_text(encoding="utf-8"))
+        self.assertIn(flag, self.view("Themes"))
+        self.assertNotIn(flag, self.view("Themes", account="Harborline Cafes"))  # every theme is, once the reader picks an account
+
     def test_the_weights_panel_names_what_has_no_slider(self):
         shutil.rmtree(self.ws)
         self.run_voice("init", str(self.ws), "--example", ws=False)

@@ -97,7 +97,7 @@ The theme list keeps names stable between runs, so the same need is counted as o
 
 1. Run `voice.py build`. It writes `report.html` and `summary.md` in the workspace.
 2. Reply with the top 5 themes from `summary.md` (theme, accounts, ARR, pipeline), then the open promises, revenue at risk and lost-deal gaps, each one line, then the report path. Say how many items the quote check refused and how many documents are unread or unassigned, and how many files ingest left out and why.
-3. Point out a theme marked "one loud account" before the user acts on it.
+3. Point out a theme marked "N% from <account>" (one account gives most of its score) or "only <account>" (no other account raised it) before the user acts on it.
 
 ## F. Answer from the data
 

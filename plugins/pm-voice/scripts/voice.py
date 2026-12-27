@@ -956,7 +956,7 @@ def summary_md(data: dict) -> str:
     top = data["ranked"][:10]
     best = (top[0]["score"] if top else 0) or 1
     for n, r in enumerate(top, 1):
-        flag = f" ({round(100 * r['top_share'])}% from {r['top_account']})" if r["loud"] else ""
+        flag = f" ({round(100 * r['top_share'])}% from {r['top_account']})" if r["loud"] else f" (only {r['top_account']})" if r["accounts"] == 1 and r["top_account"] in data["accounts"] else ""
         L.append(f"| {n} | {r['theme']}{flag} | {round(100 * r['score'] / best)} | {r['accounts']} | {money(r['arr'])} | {money(r['pipeline'])} | {r['last']} |")
     v = data["views"]
     if v["at_risk"]:

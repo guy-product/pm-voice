@@ -17,6 +17,8 @@ Files of any other type, such as `.pdf`, `.docx`, `.png` and `.jpg`, are not rea
 
 A Slack export folder is read for its channel days only. Any other file put inside it is named as "inside a Slack export, not read" and counted the same way: move it to another folder under `sources/`. Days that hold only join, leave or bot messages are named and counted too. Slack's own lists, such as `users.json` and `integration_logs.json`, are not.
 
+Quotes are checked word by word, so the text must be in a language that puts spaces between words. Chinese, Japanese and Thai are not read yet.
+
 Hidden files and system files such as `Thumbs.db` are ignored without a message.
 
 ## Matching documents to accounts
