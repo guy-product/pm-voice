@@ -14,7 +14,7 @@ def item(quote: str, theme: str = "T", type: str = "request", **more) -> dict:
 
 
 class TestQuotes(SmallWorkspace):
-    def test_words_said_twice_go_to_the_named_speaker(self):  # u06-M02
+    def test_words_said_twice_go_to_the_named_speaker(self):
         self.config(vendor={"name": "", "domains": [], "people": ["Dan"]})
         self.source("a.txt", "Dan: So you need the payroll export by March.\nAna: Yes, we need the payroll export by March.\n")
         self.ingest()
@@ -27,7 +27,7 @@ class TestQuotes(SmallWorkspace):
         self.read("a.txt", item("So you need the payroll", speaker="Ana"))
         self.assertEqual(self.verify()[1][0]["why"], "quote is said by Dan, not Ana")
 
-    def test_a_longer_name_is_another_person(self):  # u06-M11, the speaker check
+    def test_a_longer_name_is_another_person(self):  # the speaker check
         self.source("a.txt", "Daniela: We need the payroll export.\nBen Ruiz: And we need the hours file.\n")
         self.ingest()
         self.read("a.txt", item("need the payroll export", speaker="Dan"), item("need the hours file", speaker="Ben"))
@@ -35,7 +35,7 @@ class TestQuotes(SmallWorkspace):
         self.assertEqual([b["why"] for b in bad], ["quote is said by Daniela, not Dan"])
         self.assertEqual(good[0]["speaker"], "Ben Ruiz")
 
-    def test_a_quote_cut_inside_a_word_is_refused(self):  # u06-M36
+    def test_a_quote_cut_inside_a_word_is_refused(self):
         turns = [{"text": "We are unable to export payroll hours."}, {"text": "I'm sure we can't wait. \"It costs $500 per site\", the team's lead said."}]
         why = "quote starts or ends in the middle of a word"
         for q in ("able to export payroll hours", "unable to export pay", "I'm sure we can", "t wait. It costs"):
@@ -45,7 +45,7 @@ class TestQuotes(SmallWorkspace):
         for q in ("we can't wait", "$500 per site", "It costs $500 per site\", the team's lead"):
             self.assertEqual(find_quote(q, turns)[0], 1, q)
 
-    def test_two_points_in_one_sentence_are_both_kept(self):  # u06-M10
+    def test_two_points_in_one_sentence_are_both_kept(self):
         self.accounts("Acme,customer,1,100,,,,,,,", "Globex,customer,1,100,,,,,,,")
         self.source("a.txt", "Ana: We are looking at Clockwell and Deputy this month.\n")
         self.ingest()
@@ -55,7 +55,7 @@ class TestQuotes(SmallWorkspace):
         good, _ = self.verify()
         self.assertEqual([i["id"][-1] for i in good], ["0", "1", "2", "3", "5", "6"])
 
-    def test_malformed_readings_are_refused_not_fatal(self):  # u06-M23
+    def test_malformed_readings_are_refused_not_fatal(self):
         self.source("a.txt", "Ana: We need the payroll export.\n")
         self.ingest()
         ok = item("need the payroll export")
@@ -70,7 +70,7 @@ class TestQuotes(SmallWorkspace):
             self.build()
             self.assertIn("left: 1", self.run_voice("status"))
 
-    def test_old_readings_are_not_counted_as_refused(self):  # u06-M25
+    def test_old_readings_are_not_counted_as_refused(self):
         self.source("a.txt", "Ana: We need the payroll export.\n")
         self.ingest()
         old = self.read("a.txt", item("need the payroll export"))
@@ -98,7 +98,7 @@ class TestThemesAndReview(SmallWorkspace):
     def review(self, *args) -> str:
         return self.run_voice("review", *args)
 
-    def test_a_moved_item_follows_a_later_merge(self):  # u06-M22
+    def test_a_moved_item_follows_a_later_merge(self):
         self.review("move", f"{self.doc}:0", "Payroll")
         self.assertEqual(self.themes()[0], "Payroll")
         self.review("merge", "Payroll", "Payroll export")
@@ -107,7 +107,7 @@ class TestThemesAndReview(SmallWorkspace):
         self.review("add", "Payroll")
         self.assertEqual(self.themes()[1], "Payroll")
 
-    def test_merging_back_does_not_split_the_theme(self):  # u06-M06
+    def test_merging_back_does_not_split_the_theme(self):
         self.review("merge", "A", "B")
         self.review("rename", "B", "A")
         self.assertEqual(self.themes(), ["A", "A", "C"])
@@ -119,7 +119,7 @@ class TestThemesAndReview(SmallWorkspace):
         self.review("merge", "B", "A")
         self.assertEqual(self.themes(), ["A", "A", "C"])
 
-    def test_decisions_stay_with_their_item(self):  # u06-N02
+    def test_decisions_stay_with_their_item(self):
         self.read("a.txt", item("never said this at all"), *self.items)
         self.review("reject", f"{self.doc}:2", "wrong")
         self.review("move", f"{self.doc}:3", "Moved")
@@ -132,13 +132,13 @@ class TestThemesAndReview(SmallWorkspace):
         self.review("unreject", f"{self.doc}:2")
         self.assertEqual(self.themes(), ["A", "Moved"])
 
-    def test_a_decision_that_fits_no_item_is_named(self):  # u06-N02
+    def test_a_decision_that_fits_no_item_is_named(self):
         self.review("reject", f"{self.doc}:1", "wrong")
         self.read("a.txt", self.items[0], self.items[2])
         self.assertEqual(self.themes(), ["A", "C"])
         self.assertIn(f"review decision on {self.doc}:1 fits no item now", self.run_voice("verify"))
 
-    def test_decisions_from_an_earlier_version_still_apply(self):  # u06-N02 control
+    def test_decisions_from_an_earlier_version_still_apply(self):  # control
         (self.ws / ".voice" / "review.json").write_text(json.dumps({"rejected": {f"{self.doc}:1": "wrong"}, "moved": {}}), encoding="utf-8")
         self.assertEqual(self.themes(), ["A", "C"])
         self.review("move", f"{self.doc}:2", "D")
@@ -166,7 +166,7 @@ class TestReviewAcrossEdits(SmallWorkspace):
     def themes(self) -> list[str]:
         return sorted(i["theme"] for i in self.verify()[0])
 
-    def test_a_reject_and_a_move_follow_the_document(self):  # u06-M26
+    def test_a_reject_and_a_move_follow_the_document(self):
         self.run_voice("review", "reject", f"{self.old}:0", "wrong")
         self.run_voice("review", "move", f"{self.old}:1", "Moved")
         self.edit(self.B, {**self.A, "theme": "Another name"})
@@ -177,12 +177,12 @@ class TestReviewAcrossEdits(SmallWorkspace):
         self.run_voice("review", "unreject", f"{self.old}:0")
         self.assertEqual(self.themes(), ["A", "Moved"])
 
-    def test_a_decision_from_an_earlier_version_follows_too(self):  # u06-M26
+    def test_a_decision_from_an_earlier_version_follows_too(self):
         (self.ws / ".voice" / "review.json").write_text(json.dumps({"rejected": {f"{self.old}:0": "wrong"}, "moved": {}}), encoding="utf-8")
         self.edit(self.B, self.A)
         self.assertEqual(self.themes(), ["B"])
 
-    def test_two_matches_or_none_are_named_and_not_guessed(self):  # u06-M26
+    def test_two_matches_or_none_are_named_and_not_guessed(self):
         self.run_voice("review", "reject", f"{self.old}:0", "wrong")
         self.edit(self.A, {**self.A, "theme": "A2"}, self.B)
         self.assertEqual(self.themes(), ["A", "A2", "B"])
@@ -192,7 +192,7 @@ class TestReviewAcrossEdits(SmallWorkspace):
         self.assertEqual(self.themes(), ["A", "B"])
         self.assertIn(f"review decision on {self.old}:0 fits no item in the new reading", self.run_voice("verify"))
 
-    def test_the_same_words_in_another_file_are_left_alone(self):  # u06-M26 control
+    def test_the_same_words_in_another_file_are_left_alone(self):  # control
         self.run_voice("review", "reject", f"{self.old}:0", "wrong")
         self.source("b.txt", "Date: 2026-11-01\n\n" + self.TEXT)
         self.ingest()
@@ -204,12 +204,12 @@ class TestReviewAcrossEdits(SmallWorkspace):
         self.assertEqual(self.themes(), ["A"])
         self.assertIn(f"review decision on {self.old}:0 is not applied: its document is no longer in the sources", self.run_voice("verify"))
 
-    def test_a_decision_waits_for_the_new_reading(self):  # u06-M26
+    def test_a_decision_waits_for_the_new_reading(self):
         self.run_voice("review", "reject", f"{self.old}:0", "wrong")
         self.edit()
         self.assertIn(f"review decision on {self.old}:0 waits until sources/a.txt is read again", self.run_voice("verify"))
 
-    def test_the_newest_decision_wins(self):  # u06-M26
+    def test_the_newest_decision_wins(self):
         self.run_voice("review", "move", f"{self.old}:0", "First")
         self.edit(self.A, self.B)
         new = next(d.id for d in self.docs())
@@ -218,7 +218,7 @@ class TestReviewAcrossEdits(SmallWorkspace):
         self.edit(self.A, self.B, text=self.TEXT + "Ana: Bye.\n")
         self.assertEqual(self.themes(), ["B", "Second"])
 
-    def test_rows_without_an_id_are_matched_in_the_whole_file(self):  # u06-M26
+    def test_rows_without_an_id_are_matched_in_the_whole_file(self):
         head, rows = "date,subject,body\n", ["2026-12-01,Hours,We need the hours file.\n", "2026-12-02,Pay,We need the payroll export.\n"]
         self.source("n.csv", head + "".join(rows))
         self.ingest()
@@ -233,7 +233,7 @@ class TestReviewAcrossEdits(SmallWorkspace):
 
 
 class TestViews(SmallWorkspace):
-    def test_praise_is_not_the_same_gap(self):  # u06-M14
+    def test_praise_is_not_the_same_gap(self):
         self.accounts("Globex,lost,1,,50000,,,,,,", "Acme,customer,1,100,,,,,,,", "Initech,customer,1,100,,,,,,,")
         for a, text, kind in (("Globex", "The payroll export was missing", "pain"), ("Acme", "The payroll export works great", "praise"),
                               ("Initech", "The payroll export is slow", "pain")):
@@ -242,7 +242,7 @@ class TestViews(SmallWorkspace):
             self.read(f"{a}.txt", item(text, "Payroll export", kind))
         self.assertEqual(self.build()["views"]["lost_gaps"][0]["won_accounts"], ["Initech"])
 
-    def test_one_competitor_in_two_spellings_is_one_row(self):  # u06-M24
+    def test_one_competitor_in_two_spellings_is_one_row(self):
         self.accounts("Acme,customer,1,100,,,,,,,", "Globex,customer,1,100,,,,,,,")
         for a, name in (("Acme", "clockwell"), ("Globex", "Clockwell")):
             self.source(f"{a}.txt", f"Account: {a}\nDate: 2026-12-01\n\nAna: then {name} gave us a price.\n")
@@ -251,7 +251,7 @@ class TestViews(SmallWorkspace):
         self.build()
         self.assertIn("- Clockwell: 2 accounts (Acme, Globex)", self.summary)
 
-    def test_a_competitor_a_lost_account_names_is_not_called_the_winner(self):  # u06-M21
+    def test_a_competitor_a_lost_account_names_is_not_called_the_winner(self):
         self.accounts("Globex,lost,1,,50000,,,,,,", "Acme,customer,1,100,,,,,,,")
         said = [("Globex", "We dropped Clockwell two years ago", "Clockwell"), ("Globex", "We chose Shiftly over you", "Shiftly"),
                 ("Acme", "We also looked at Deputy", "Deputy")]
@@ -277,36 +277,36 @@ class TestViews(SmallWorkspace):
         self.assertEqual(len(rows), 1)
         return rows[0]
 
-    def test_a_later_promise_is_not_hidden_by_a_kept_one(self):  # u06-N04
+    def test_a_later_promise_is_not_hidden_by_a_kept_one(self):
         p = self.promises(("2026-08-01", "kept", "2026-08-30"), ("2026-11-01", "", "2027-01-20"))
         self.assertEqual((p["state"], p["due"], p["summary"], p["slipped"], len(p["ids"])), ("open", "2027-01-20", "promise 1", False, 2))
         self.assertIn("- Acme: promise 1 (said by Dan on 2026-11-01, due 2027-01-20, open)", self.summary)
 
-    def test_a_later_promise_past_its_date_is_overdue(self):  # u06-N04
+    def test_a_later_promise_past_its_date_is_overdue(self):
         self.assertEqual(self.promises(("2026-08-01", "kept", ""), ("2026-11-01", "", "2026-12-05"))["state"], "overdue")
 
-    def test_a_kept_promise_does_not_lend_its_date(self):  # u06-N04
+    def test_a_kept_promise_does_not_lend_its_date(self):
         p = self.promises(("2026-08-01", "kept", "2026-08-30"), ("2026-11-01", "", ""))
         self.assertEqual((p["state"], p["due"]), ("open", ""))
 
-    def test_undated_and_same_day_promises_stay_open(self):  # u06-N04
+    def test_undated_and_same_day_promises_stay_open(self):
         self.assertEqual(self.promises(("", "", ""), ("2026-11-01", "kept", ""))["state"], "open")
 
-    def test_same_day_promises_stay_open(self):  # u06-N04
+    def test_same_day_promises_stay_open(self):
         self.assertEqual(self.promises(("2026-11-01", "", ""), ("2026-11-01", "kept", ""))["state"], "open")
 
-    def test_an_undated_kept_does_not_close_a_dated_promise(self):  # u06-N04
+    def test_an_undated_kept_does_not_close_a_dated_promise(self):
         self.assertEqual(self.promises(("", "kept", ""), ("2026-11-01", "", ""))["state"], "open")
 
-    def test_a_promise_kept_last_is_kept(self):  # u06-N04 control
+    def test_a_promise_kept_last_is_kept(self):  # control
         p = self.promises(("2026-08-01", "", "2026-08-30"), ("2026-11-01", "shipped", ""))
         self.assertEqual((p["state"], p["due"], p["summary"]), ("kept", "2026-08-30", "promise 0"))
         self.assertNotIn("Promises not yet kept", self.summary)
 
-    def test_a_single_undated_kept_promise_is_kept(self):  # u06-N04 control
+    def test_a_single_undated_kept_promise_is_kept(self):  # control
         self.assertEqual(self.promises(("", "kept", ""))["state"], "kept")
 
-    def test_small_scores_keep_their_order(self):  # u06-M13
+    def test_small_scores_keep_their_order(self):
         w = merged_weights({"half_life_days": 30})
         one = {"account": "A", "severity": 2, "kind": "call", "type": "request"}
         rows = score_themes([{**one, "theme": "Older", "date": "2026-01-01"}, {**one, "theme": "Recent", "date": "2026-02-01"}],
@@ -314,7 +314,7 @@ class TestViews(SmallWorkspace):
         self.assertEqual([r["theme"] for r in rows], ["Recent", "Older"])
         self.assertGreater(rows[0]["score"], rows[1]["score"])
 
-    def test_a_top_score_of_zero_still_builds(self):  # u06-M13
+    def test_a_top_score_of_zero_still_builds(self):
         self.config(vendor={"name": "", "domains": [], "people": ["Dan"]}, weights={"relayed": 0})
         self.source("a.txt", "Dan: Ana told me they need the export.\n")
         self.ingest()

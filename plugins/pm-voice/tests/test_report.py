@@ -24,7 +24,7 @@ class TestReportFilters(SmallWorkspace):
         sets = "".join(f"state.{k} = {'new Set(' + json.dumps(v) + ')' if k == 'stage' else json.dumps(v)};\n" for k, v in state.items())
         return self.run_js(sets + f"console.log(view{tab}(filtered()));")
 
-    def test_the_weights_panel_names_what_has_no_slider(self):  # u06-M15
+    def test_the_weights_panel_names_what_has_no_slider(self):
         shutil.rmtree(self.ws)
         self.run_voice("init", str(self.ws), "--example", ws=False)
         self.ingest()
@@ -36,7 +36,7 @@ class TestReportFilters(SmallWorkspace):
             self.assertIn(want, note)
         self.assertIn("Not weighed: revenue, tier, stage, recency, severity, channel.", note)
 
-    def test_filters_reach_every_tab(self):  # u06-M35
+    def test_filters_reach_every_tab(self):
         shutil.rmtree(self.ws)
         self.run_voice("init", str(self.ws), "--example", ws=False)
         self.ingest()
@@ -59,7 +59,29 @@ class TestReportFilters(SmallWorkspace):
         self.assertNotIn("Emberline", lost)
         self.assertIn("No promises match", self.view("Promises", stage=["lost"], account="Northgate Hotels"))
 
-    def test_without_filters_the_views_show_what_the_build_counted(self):  # u06-M35 control
+    def test_text_from_a_source_stays_text(self):
+        self.source("c.txt", "Date: 2026-12-01\nKind: <img src=x onerror=alert(1)>\n\nAna: Our page shows <!-- <script>alert(1)</script> here.\n")
+        self.ingest()
+        self.read("c.txt", {"type": "pain", "theme": "Widget", "quote": "Our page shows <!-- <script>alert(1)</script> here"})
+        self.build()
+        data = (self.ws / "report.html").read_text(encoding="utf-8").split("const DATA = ", 1)[1].split("\n", 1)[0]
+        self.assertIn("alert(1)", data)
+        self.assertNotIn("<", data)
+        self.assertNotIn("<img", self.view("Coverage"))
+        self.assertIn("Our page shows <!-- <script>", self.run_js("console.log(DATA.items[0].quote);"))
+
+    def test_equal_scores_rank_as_the_summary_does(self):
+        self.config(weigh_on=[])
+        for i, theme in enumerate(("iOS app offline", "Zoom integration", "\u00e9tat export")):
+            self.source(f"c{i}.txt", f"Date: 2026-12-01\nAccount: A{i}\n\nAna: We need this one here.\n")
+            self.ingest()
+            self.read(f"c{i}.txt", {"type": "request", "theme": theme, "quote": "We need this one here"})
+        want = [r["theme"] for r in self.build()["ranked"]]
+        self.assertEqual(len(want), 3)
+        got = json.loads(self.run_js("console.log(JSON.stringify(score(DATA.items, DATA.accounts, DATA.weights, DATA.today).map(x => x.theme)));"))
+        self.assertEqual(got, want)
+
+    def test_without_filters_the_views_show_what_the_build_counted(self):  # control
         shutil.rmtree(self.ws)
         self.run_voice("init", str(self.ws), "--example", ws=False)
         self.ingest()

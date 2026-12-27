@@ -261,7 +261,7 @@ class TestWeighOn(unittest.TestCase):
         self.assertEqual((w["half_life_days"], w["severity"]), (0, 0))
         self.assertEqual(set(w["source"].values()), {1.0})
 
-    def test_none_makes_every_mention_equal(self):  # u06-M16
+    def test_none_makes_every_mention_equal(self):
         from voice_score import apply_weigh_on
         accounts = {a: {"stage": "customer"} for a in "ABC"}
         items = [{"account": a, "theme": t, "type": k, "date": "2026-12-01", "kind": "call"}

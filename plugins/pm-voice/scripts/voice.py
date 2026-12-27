@@ -59,7 +59,12 @@ class WS:
         cfg = self.root / CONFIG
         if not cfg.exists():
             die(f"no {CONFIG} in {self.root}. Run: voice.py init <folder>, or the voice skill's setup")
-        self.cfg = json.loads(cfg.read_text(encoding="utf-8"))
+        try:
+            self.cfg = json.loads(cfg.read_text(encoding="utf-8-sig"))
+        except ValueError as e:
+            die(f"{cfg} is not readable JSON: {e}")
+        if not isinstance(self.cfg, dict):
+            die(f"{cfg} must hold one JSON object")
         self.state = self.root / STATE
         self.report = self.root / self.cfg.get("report", "report.html")
         self.summary = self.root / "summary.md"
@@ -905,7 +910,8 @@ def cmd_build(ws: WS, args) -> None:
     }
     save_json(ws.path("data.json"), data)
     tmpl = (PLUGIN / "scripts" / "report_template.html").read_text(encoding="utf-8")
-    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    # every "<": "</script" ends the block, and "<!--" then "<script" hides its end
+    blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = tmpl.replace("/*__DATA__*/null", blob).replace("__TITLE__", html_escape(ws.cfg.get("product") or "Customer voice"))
     ws.report.write_text(html, encoding="utf-8")
     ws.summary.write_text(summary_md(data), encoding="utf-8")

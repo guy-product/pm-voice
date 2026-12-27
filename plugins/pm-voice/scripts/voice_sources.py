@@ -499,8 +499,9 @@ def read_slack_day(day: Path, channel: str, users: dict, base: Path) -> Doc | No
             people.add(addr)
     if not turns:
         return None
-    return Doc(id="", kind="slack", path=rel_path(day, base), title=f"#{channel}", date=day.stem,
-               participants=sorted(people), turns=turns)
+    dated = DATE_RE.fullmatch(day.stem)
+    return Doc(id="", kind="slack", path=rel_path(day, base), title=f"#{channel}", date=day.stem if dated else "",
+               date_raw="" if dated else day.stem, participants=sorted(people), turns=turns)
 
 
 # ---------- csv ----------

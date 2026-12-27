@@ -148,7 +148,7 @@ function score(items, accounts, w, today) {
                topAccount: Object.keys(contrib).sort((x, y) => contrib[y] - contrib[x])[0] || "",
                get loud() { return this.accounts > 1 && this.topShare > 0.6; }});
   }
-  rows.sort((a, b) => b.score - a.score || a.theme.localeCompare(b.theme));
+  rows.sort((a, b) => b.score - a.score || (a.theme < b.theme ? -1 : a.theme > b.theme ? 1 : 0));
   return rows;
 }
 if (typeof module !== "undefined") module.exports = {score, accountValues};
@@ -230,7 +230,7 @@ function viewThemes(items) {
 function spark(trend) {
   if (!trend || !trend.length) return "";
   const col = v => v < 0 ? "var(--bad)" : v > 0 ? "var(--ok)" : "var(--muted)";
-  return `<span class="spark" title="${trend.map(t => t[0] + ": " + t[1]).join("\n")}">${trend.map(([, v]) => `<i style="height:${4 + Math.abs(v) * 7}px;background:${col(v)}"></i>`).join("")}</span>`;
+  return `<span class="spark" title="${esc(trend.map(t => t[0] + ": " + t[1]).join("\n"))}">${trend.map(([, v]) => `<i style="height:${4 + Math.abs(v) * 7}px;background:${col(v)}"></i>`).join("")}</span>`;
 }
 function viewAccounts(items) {
   const A = DATA.views.accounts;
@@ -336,7 +336,7 @@ function viewRisk(items) {
 function viewCoverage() {
   const c = DATA.coverage;
   const byKind = {}; DATA.docs.forEach(d => byKind[d.kind] = (byKind[d.kind] || 0) + 1);
-  return `<div class="card pad"><p><b>${c.read}</b> of ${c.docs} documents read. ${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")}.</p>
+  return `<div class="card pad"><p><b>${c.read}</b> of ${c.docs} documents read. ${Object.entries(byKind).map(([k, n]) => `${n} ${esc(k)}`).join(", ")}.</p>
     <p><b>${DATA.items.length}</b> items passed the quote check. <b>${c.refused.length}</b> were refused.</p></div>
     ${c.refused.length ? `<details class="card"><summary>Refused by the quote check (${c.refused.length})</summary><div class="pad"><table>${c.refused.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.why)}</td><td class="muted">${esc(r.quote || "")}</td></tr>`).join("")}</table></div></details>` : ""}
     ${c.unassigned.length ? `<details class="card"><summary>No account matched (${c.unassigned.length})</summary><div class="pad">${c.unassigned.map(esc).join("<br>")}</div></details>` : ""}

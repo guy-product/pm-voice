@@ -1,11 +1,36 @@
 """What each source format gives: every word kept, under the right speaker and account, or named as not read."""
 from __future__ import annotations
 
+import io
+from contextlib import redirect_stderr
+
 from helpers import HEAD, SmallWorkspace
 
 
+class TestBadFiles(SmallWorkspace):
+    def test_a_slack_day_file_with_no_date_in_its_name_is_undated_and_named(self):
+        self.source("slack/users.json", [{"id": "U1", "real_name": "Ana"}])
+        self.source("slack/ext/notes.json", [{"user": "U1", "ts": "1", "text": "We need the export."}])
+        said = self.ingest()
+        self.assertEqual([d.date for d in self.docs()], [""])
+        self.assertIn("the date 'notes' is not YYYY-MM-DD", said)
+
+    def test_a_config_with_a_bom_loads_and_a_broken_one_gives_one_line(self):
+        self.source("c.txt", "Date: 2026-12-01\n\nAna: We need the export.\n")
+        p = self.ws / "voice.config.json"
+        good = p.read_bytes()
+        p.write_bytes(b"\xef\xbb\xbf" + good)
+        self.ingest()
+        for bad in (good[:-3], b"", b"[]"):
+            p.write_bytes(bad)
+            with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                self.run_voice("status")
+            self.assertEqual(err.getvalue().count("\n"), 1, err.getvalue())
+            self.assertIn("voice.config.json", err.getvalue())
+
+
 class TestWhoseSide(SmallWorkspace):
-    def test_first_names_match_whole(self):  # u06-M11
+    def test_first_names_match_whole(self):
         self.config(vendor={"name": "Arc", "domains": ["acme.co"], "people": ["Dan", "Sam"]})
         self.source("c.txt", "Date: 2026-12-01\n\nDaniela Cruz: We will cancel without the export.\nSamantha Lee: Same here.\n"
                              "Marcus: We agree.\nDan-Ola: Yes we do.\nAna <ana@acme.com>: And us.\n"
@@ -15,7 +40,7 @@ class TestWhoseSide(SmallWorkspace):
         self.read("c.txt", {"type": "promise", "theme": "X", "quote": "We will cancel without the export", "speaker": "Daniela Cruz"})
         self.assertEqual(self.verify()[1][0]["why"], "a promise must be said by your team")
 
-    def test_vendor_domain_decides_for_email_and_slack_senders(self):  # u06-M27
+    def test_vendor_domain_decides_for_email_and_slack_senders(self):
         self.config(vendor={"name": "", "domains": ["vendo.example"], "people": []})
         self.source("e.eml", HEAD.replace("Ana <ana@acme.example>", "Priya Shah <priya@vendo.example>") + "\nYou need automatic scheduling.\n")
         self.source("f.eml", HEAD + "\nWe need the export.\n")
@@ -43,7 +68,7 @@ class TestEmail(SmallWorkspace):
         self.source("m.eml", mail)
         return [x.split(": ", 1)[1] for x in self.lines("m.eml")]
 
-    def test_html_history_is_cut(self):  # u06-M17
+    def test_html_history_is_cut(self):
         gmail = ('<div>We need payroll export.</div><div class="gmail_quote"><div>On Mon, Nov 30, 2026 Dan &lt;<a href="mailto:dan@v.example">'
                  'dan@v.example</a>&gt; wrote:<br></div><blockquote>We will ship SSO in March.</blockquote></div>')
         outlook = ("<p>We need payroll export.</p><div style='border-top:solid'><p><b>From:</b> Dan Levi<br><b>Sent:</b> Monday<br>"
@@ -51,40 +76,40 @@ class TestEmail(SmallWorkspace):
         for body in (gmail, outlook):
             self.assertEqual(self.said(self.HTML + body + "\n"), ["We need payroll export."])
 
-    def test_html_text_reads_as_the_customer_wrote_it(self):  # u06-M34
+    def test_html_text_reads_as_the_customer_wrote_it(self):
         got = self.said(self.HTML + "<style>p{color:red}</style><p>We can&#39;t export&nbsp;payroll &amp; <b>all</b>\nhours.</p><p>Second<br>point.</p>\n")
         self.assertEqual([" ".join(x.split()) for x in got], ["We can't export payroll & all hours.", "Second point."])
         self.read("m.eml", {"type": "pain", "theme": "X", "quote": "We can't export payroll & all hours"})
         self.assertEqual(self.verify()[1], [])
 
-    def test_answers_below_and_between_quoted_lines_are_kept(self):  # u06-M01
+    def test_answers_below_and_between_quoted_lines_are_kept(self):
         self.assertEqual(self.said(HEAD + "\nOn Mon, 30 Nov 2026 Dan wrote:\n> What blocks you?\n\nWe cannot go live without SSO.\n"),
                          ["We cannot go live without SSO."])
         self.assertEqual(self.said(HEAD + "\nAnswers inline.\n\n> Do you need SSO?\nYes, it blocks go-live.\n> And hours?\nNo.\n"),
                          ["Answers inline.", "Yes, it blocks go-live. No."])
         self.assertEqual(self.said(HEAD + "\nFine.\n\nOn Mon, 30 Nov 2026 at 10:00, Dan Levi the Second\n<dan@v.example> wrote:\n> old\n"), ["Fine."])
 
-    def test_history_without_marks_is_still_cut_to_the_end(self):  # u06-M01 control
+    def test_history_without_marks_is_still_cut_to_the_end(self):  # control
         self.assertEqual(self.said(HEAD + "\nWe need it.\n\nOn Mon, 30 Nov 2026 Dan wrote:\n\nWe will ship SSO.\n"), ["We need it."])
         self.assertEqual(self.said(HEAD + "\nWe need it.\n\n-----Original Message-----\nWe will ship SSO.\n"), ["We need it."])
 
-    def test_the_wrapped_end_of_a_quoted_line_is_not_the_senders(self):  # u06-M01 control
+    def test_the_wrapped_end_of_a_quoted_line_is_not_the_senders(self):  # control
         self.source("m.eml", HEAD + "\nOk.\n\n> We are going to ship the single sign-on work for all of your sites in the\nmarch release\n\nThanks.\n")
         self.assertIn('check: sources/m.eml: took "march release"', self.ingest())
         self.assertEqual([x.split(": ", 1)[1] for x in self.lines()], ["Ok.", "Thanks."])
 
-    def test_an_email_with_no_own_text_is_named(self):  # u06-M01
+    def test_an_email_with_no_own_text_is_named(self):
         self.source("m.eml", HEAD + "\n> only the old text\n")
         said = self.ingest()
         self.assertIn("Read 0 documents", said)
         self.assertIn("skipped: sources/m.eml: nothing the sender wrote", said)
 
-    def test_outlook_block_without_an_address_is_cut(self):  # u06-M18
+    def test_outlook_block_without_an_address_is_cut(self):
         self.assertEqual(self.said(HEAD + "\nWe need SSO.\n\nFrom: Dan Levi\nSent: Monday\nTo: Ana\nSubject: hi\n\nYou should buy the bigger plan.\n"), ["We need SSO."])
         self.assertEqual(self.said(HEAD + "\nWe need SSO.\n\nFrom: now on we pay monthly.\n\nThanks.\n"),
                          ["We need SSO.", "From: now on we pay monthly.", "Thanks."])
 
-    def test_one_unreadable_message_does_not_drop_the_mbox(self):  # u06-M32
+    def test_one_unreadable_message_does_not_drop_the_mbox(self):
         one = "From a@x Tue Dec  1 10:00:00 2026\n" + HEAD
         self.source("m.mbox", "".join(f"{one}\nMessage number {i} is fine.\n\n" for i in range(5)) +
                     one + "Content-Type: text/plain; charset=no-such-charset\n\nHi there\n\n")
@@ -94,7 +119,7 @@ class TestEmail(SmallWorkspace):
 
 
 class TestTranscripts(SmallWorkspace):
-    def test_every_call_of_a_gong_export_is_read(self):  # u06-M19
+    def test_every_call_of_a_gong_export_is_read(self):
         call = lambda n, **more: {"callId": str(n), "transcript": [{"speakerId": "1", "sentences": [{"text": f"text of call {n}"}]}], **more}
         self.source("g.json", {"parties": [{"speakerId": "1", "name": "Ana"}], "callTranscripts": [
             call(1), call(2, metaData={"title": "Second", "started": "2026-11-02T10:00:00Z"}), {"callId": "3", "transcript": []}]})
@@ -104,7 +129,7 @@ class TestTranscripts(SmallWorkspace):
         self.assertEqual({(d.path, d.date, d.turns[0].text) for d in self.docs()},
                          {("sources/g.json#1", "", "text of call 1"), ("sources/g.json#2", "2026-11-02", "text of call 2")})
 
-    def test_attendee_addresses_match_the_account(self):  # u06-M05
+    def test_attendee_addresses_match_the_account(self):
         self.accounts("Acme,customer,1,100,,,acme.example,,,,")
         self.source("k.json", {"title": "weekly", "date": "2026-12-02", "attendees": [{"name": "Ana Ruiz", "email": "ana@acme.example"}],
                                "transcript": [{"speaker": "Ana Ruiz", "text": "We need payroll export"}]})
@@ -113,13 +138,13 @@ class TestTranscripts(SmallWorkspace):
         self.assertIn("By account: Acme 2", self.ingest())
         self.assertTrue(all(x.startswith("[0] Ana Ruiz (customer)") for x in self.lines()))
 
-    def test_line_separators_inside_a_text_do_not_break_the_workspace(self):  # u06-M07
+    def test_line_separators_inside_a_text_do_not_break_the_workspace(self):
         self.source("a.json", {"date": "2026-12-02", "transcript": [{"speaker": "Ana", "text": "We need\u2028payroll\u2029export\u0085now"}]})
         self.ingest()
         self.read("a.json", {"type": "request", "theme": "X", "quote": "We need payroll export now"})
         self.assertEqual([len(x) for x in self.verify()], [1, 0])
 
-    def test_an_opening_customer_line_is_kept(self):  # u06-M08
+    def test_an_opening_customer_line_is_kept(self):
         self.accounts("Acme,customer,1,100,,,,,,,")
         for n, head in enumerate(("", "Title: Call\nDate: 2026-11-01\n\n", "Title: Call\n")):
             self.source(f"c{n}.txt", head + f"Customer: We cannot close payroll {n}.\nRep: Noted.\n")
@@ -129,18 +154,18 @@ class TestTranscripts(SmallWorkspace):
         d = next(d for d in self.docs() if "h.txt" in d.path)
         self.assertEqual((d.account, d.date), ("Acme", "2026-11-01"))
 
-    def test_names_outside_a_to_z_are_speakers(self):  # u06-M12
+    def test_names_outside_a_to_z_are_speakers(self):
         self.source("c.txt", "Dana: Any issues?\n\u00c9lodie Martin: We need a payroll export.\n\u05d3\u05e0\u05d4: \u05db\u05df.\nDana: Two things\nwe have one ask: hours.\n")
         self.assertEqual([t.speaker for d in (self.ingest(), self.docs())[1] for t in d.turns], ["Dana", "\u00c9lodie Martin", "\u05d3\u05e0\u05d4", "Dana"])
 
-    def test_srt_cue_over_two_lines_is_one_turn(self):  # u06-M28
+    def test_srt_cue_over_two_lines_is_one_turn(self):
         self.source("c.srt", "1\n00:00:01,000 --> 00:00:03,000\nDana: We will ship the payroll\nexport by the end of March\n\n"
                              "2\n00:00:04,000 --> 00:00:05,000\nAna: Our sites are\n50\n\n3\n00:00:06,000 --> 00:00:07,000\nDana: Hi\nAna: Hello\n")
         self.ingest()
         self.assertEqual([(t.speaker, t.text) for t in self.docs()[0].turns],
                          [("Dana", "We will ship the payroll export by the end of March"), ("Ana", "Our sites are 50"), ("Dana", "Hi"), ("Ana", "Hello")])
 
-    def test_vtt_names_without_tags(self):  # u06-M38
+    def test_vtt_names_without_tags(self):
         self.source("z.vtt", "WEBVTT\n\n1\n00:00:01.000 --> 00:00:03.000\nDana Levi: We will ship the export in March\n\n"
                              "2\n00:00:04.000 --> 00:00:05.000\nAna: Good\nto hear\n")
         self.source("plain.vtt", "WEBVTT\nKind: captions\nLanguage: en\n\n00:00:01.000 --> 00:00:03.000\nThe problem is: we cannot export\n")
@@ -151,7 +176,7 @@ class TestTranscripts(SmallWorkspace):
         self.assertEqual(got["sources/plain.vtt"], [("", "The problem is: we cannot export")])
         self.assertEqual(got["sources/tag.vtt"], [("Ana", "Two asks Hours: weekly")])
 
-    def test_vtt_cue_ids_are_not_speech(self):  # u06-N01
+    def test_vtt_cue_ids_are_not_speech(self):
         self.source("t.vtt", "WEBVTT\n\nNOTE Attendees: Ana, Dana\n\n0a1b-1/12-0\n00:00:01.000 --> 00:00:04.000\n<v Ana>We need exports</v>\n\n"
                              "0a1b-1/13-0\n00:00:05.000 --> 00:00:07.000\n<v Dana>Got it</v>\n")
         self.ingest()
@@ -161,7 +186,7 @@ class TestTranscripts(SmallWorkspace):
 
 
 class TestFilesAndFolders(SmallWorkspace):
-    def test_the_same_ticket_from_two_accounts_counts_for_both(self):  # u06-M04
+    def test_the_same_ticket_from_two_accounts_counts_for_both(self):
         self.accounts("Acme,customer,1,100,,,acme.example,,,,", "Globex,customer,1,100,,,globex.example,,,,")
         self.source("t.csv", "id,date,account,subject,body\nT-1,2026-12-01,Acme,Import failed,The import failed\n"
                              "T-2,2026-12-01,Globex,Import failed,The import failed\nT-3,2026-12-01,Acme,Import failed,The import failed\n")
@@ -172,7 +197,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertIn("skipped: sources/t.csv#T-3: same text as sources/t.csv#T-1, counted once", said)
         self.assertEqual(len({d.id for d in self.docs()}), 4)
 
-    def test_connector_records_keep_their_kind(self):  # u06-M09
+    def test_connector_records_keep_their_kind(self):
         self.accounts("Globex,customer,1,100,,,,ext-gx,,,")
         self.config(sources=[{"path": "sources/sl", "connector": "slack"}, {"path": "sources/zd", "connector": "zendesk"},
                              {"path": "sources/hs", "connector": "hubspot", "kind": "note"}, {"path": "sources/gong", "connector": "gong"}])
@@ -182,7 +207,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertIn("Read 4 documents: 1 call, 1 note, 1 slack, 1 ticket", said)
         self.assertIn("Globex 1", said)
 
-    def test_a_shifted_row_or_message_keeps_its_reading(self):  # u06-M20
+    def test_a_shifted_row_or_message_keeps_its_reading(self):
         rows = ["2026-12-01,Acme,We need the payroll export", "2026-12-02,Acme,We need the bulk edit"]
         mail = lambda n: "From a@x Tue Dec  1 10:00:00 2026\n" + HEAD + f"\nBody {n} is here.\n\n"
         self.source("t.csv", "date,account,body\n" + "\n".join(rows) + "\n")
@@ -198,7 +223,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertEqual({k: after[k] for k in before}, before)
         self.assertEqual([len(x) for x in self.verify()], [4, 0])
 
-    def test_one_bad_slack_file_is_named_and_the_rest_is_read(self):  # u06-M40
+    def test_one_bad_slack_file_is_named_and_the_rest_is_read(self):
         self.source("a.txt", "Ana: We need payroll export\n")
         self.source("slack/channels.json", [])
         self.source("slack/ext/2026-12-01.json", "[{bad")
@@ -211,7 +236,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertIn("Read 1 documents: 1 call", said)
         self.assertIn("skipped: sources/slack: whole Slack export, users.json cannot be read", said)
 
-    def test_a_source_folder_outside_the_workspace(self):  # u06-M33
+    def test_a_source_folder_outside_the_workspace(self):
         (self.tmp / "exports").mkdir()
         (self.tmp / "exports" / "a.txt").write_text("Ana: We need payroll export\n", encoding="utf-8")
         (self.tmp / "exports" / "b.json").write_text("{bad", encoding="utf-8")
@@ -221,7 +246,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertIn("skipped: ../exports/b.json", said)
         self.assertEqual(self.docs()[0].path, "../exports/a.txt")
 
-    def test_a_folder_with_its_own_entry_takes_its_kind(self):  # u06-M39
+    def test_a_folder_with_its_own_entry_takes_its_kind(self):
         self.config(sources=[{"path": "sources"}, {"path": "sources/notes", "kind": "note"}])
         self.source("notes/n.csv", "id,date,account,body\n1,2026-12-01,Acme,Needs payroll export\n")
         self.source("t.csv", "id,date,account,body\n1,2026-12-01,Acme,Needs bulk edit\n")
@@ -229,7 +254,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertIn("Read 2 documents: 1 note, 1 ticket", said)
         self.assertNotIn("counted once", said)
 
-    def test_account_names_joined_in_file_names(self):  # u06-M41
+    def test_account_names_joined_in_file_names(self):
         self.accounts("Acme Foods,customer,1,100,,,,,,,", "Globex,customer,1,100,,,,,,,")
         self.source("2026-11-03-acme-foods-qbr.txt", "Bob: hello there friend\n")
         self.source("globex_qbr_2026-11-02.txt", "Bob: hello there again\n")
@@ -239,7 +264,7 @@ class TestFilesAndFolders(SmallWorkspace):
         self.assertIn("Globex 1", said)
         self.assertEqual(said.count("unassigned: "), 1)
 
-    def test_dates_in_another_form_are_named(self):  # u06-M31
+    def test_dates_in_another_form_are_named(self):
         self.source("t.csv", "id,created,body\n1,12/03/2023,We need the payroll export\n2,2026-06-01,We need the bulk edit\n")
         self.source("c.txt", "Date: Nov 18, 2024\n\nAna: Hello there.\n")
         self.source("2026-11-05-d.txt", "Ana: Dated by its file name.\n")
@@ -252,7 +277,7 @@ class TestFilesAndFolders(SmallWorkspace):
 
 
 class TestAccountsFile(SmallWorkspace):
-    def test_values_that_cannot_be_read_are_named(self):  # u06-M30
+    def test_values_that_cannot_be_read_are_named(self):
         self.accounts("Acme,closed won,Tier 1,\u20ac420000,,12/31/2026,,,,,", "Globex,customer,1,420K,-,2026-12-31,,,,,")
         self.source("a.txt", "Account: Acme\nDate: 2026-12-01\n\nAna: We may leave.\n")
         said = self.ingest()
@@ -264,7 +289,7 @@ class TestAccountsFile(SmallWorkspace):
         self.assertEqual(len(data["coverage"]["account_problems"]), 4)
         self.assertEqual((data["accounts"]["Globex"]["arr"], data["accounts"]["Globex"]["renewal"]), (420000, "2026-12-31"))
 
-    def test_an_accounts_file_in_a_windows_code_page_says_so(self):  # u06-M29
+    def test_an_accounts_file_in_a_windows_code_page_says_so(self):
         import contextlib
         import io
         p = self.ws / "accounts.csv"
@@ -276,7 +301,7 @@ class TestAccountsFile(SmallWorkspace):
         p.write_bytes(p.read_bytes().decode("cp1252").encode("utf-8-sig"))
         self.assertIn("Accounts with no documents: Caf\u00e9 Noir", self.ingest())
 
-    def test_an_accounts_fix_after_ingest_asks_for_another_ingest(self):  # u06-N03
+    def test_an_accounts_fix_after_ingest_asks_for_another_ingest(self):
         import os
         self.source("a.txt", "Date: 2026-12-01\n\nAna: Hello there.\n")
         self.ingest()
