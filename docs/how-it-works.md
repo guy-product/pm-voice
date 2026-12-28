@@ -13,6 +13,16 @@ Claude reads; a script does everything that has to be exact.
 | Build | `voice.py build` | Scores the themes and writes `report.html` and `summary.md` |
 | Review | You | Reject an item, move it, merge or rename themes. Kept in `.voice/review.json` across rebuilds, each with the item's type and quote, so it stays with that item when the list around it changes. When the document itself is edited, the decision follows to the new reading if exactly one item there has the same type and quote; otherwise `verify` and `build` name the decision and do not apply it |
 
+## What it does
+
+- **Ranks needs by accounts, not noise.** Each account counts once per theme, however many calls, emails and threads repeat it. A theme that rests mostly on one account says so
+- **Weighs only what you choose.** Setup explains what it needs, asks what to weigh on (revenue, tier, stage, recency, severity, channel, or none of them) and where that data lives: your CRM, a spreadsheet, typed in, or read from the conversations. Sliders in the report move what is on, except channel, which changes only in the config
+- **Tracks promises.** What your team committed to, to whom and by when, and which promises slipped or fall after the renewal date
+- **Follows POCs.** Each POC's success criteria and their latest status, its blockers and the competitors in play
+- **Explains lost deals.** Gaps raised by lost and churned accounts, next to the customers who raise the same gap and stayed
+- **Finds revenue at risk.** Customers renewing soon who show churn signals or below-zero sentiment, with the themes driving it
+- **Keeps the customer's words.** A rep repeating a customer point counts as relayed and weighs less; your team's pitch is not customer voice
+
 ## Item types
 
 Pain point, feature request, bug, workaround, question, objection, deal blocker, churn risk, competitor mention, praise, promise made, POC success criterion. The full reading rules are in [`extraction.md`](../plugins/pm-voice/skills/voice/extraction.md).
