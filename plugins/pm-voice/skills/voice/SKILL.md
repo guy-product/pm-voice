@@ -7,6 +7,8 @@ description: Aggregate what customers and POCs say across calls, emails, Slack a
 
 The tool is `${CLAUDE_PLUGIN_ROOT}/scripts/voice.py` (Python 3.10+, standard library only). If that variable is empty, the script sits two folders up from this file, in `scripts/`. Run it with the first that works: `py -3`, `python` on Windows; `python3`, `python` on Mac and Linux. Below, `voice.py` means that command with `--ws <workspace>`.
 
+**No Python 3.10 or later?** Check before anything else. Ask the user with AskUserQuestion: "pm-voice needs Python, which is not on this computer. Install it now?" On a yes, install it: Windows `winget install -e --id Python.Python.3.13 --accept-package-agreements --accept-source-agreements`; Mac `brew install python`, or the installer from python.org when there is no brew; Linux the system's package manager. Then go on with what they asked. A new install is often not on this session's PATH: run it by its full path. On a no, stop and say what cannot run. On Windows, a `python` that prints "Python was not found" is a store stub, not Python.
+
 You do the reading; the script does what must be exact: reading files, matching accounts, checking every quote, scoring and the report. Never write the report or the scores yourself, and never show the user a quote the script refused.
 
 Pick the section from the ask:
@@ -18,8 +20,9 @@ Pick the section from the ask:
 | "Update", "pull new calls", "I added files", first run after setup | B. Collect, C. Read, D. Themes, E. Build |
 | "What are the top pains", "what did Northgate say", "what did we promise" | F. Answer from the data |
 | "That item is wrong", "merge these themes" | G. Review |
+| "example", "try it", "demo" | The example, below |
 
-Try it on the example: `voice.py init <folder> --example`, then run B to E on that folder.
+The example is a made-up company that ships already read, so skip B to E: with `<folder>` set to `pm-voice-example` in the current folder, or the next free name, run `voice.py init <folder> --example`, then `voice.py --ws <folder> ingest` and `voice.py --ws <folder> build`. Show the top 5 themes from its `summary.md` and the path of `report.html`, then offer to set up their own customers (A).
 
 ## A. Setup
 

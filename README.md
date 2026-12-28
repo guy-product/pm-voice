@@ -32,26 +32,12 @@ Clockwell, named by lost accounts: Emberline Cinemas (churned), Tidewell Garden 
 
 The report is one HTML file with tabs for themes, accounts, promises, POCs, competitors, lost deals, risk and coverage.
 
-## Try it (2 minutes)
-
-Needs Python 3.10 or later. The example company ships with Claude's reading of it, so the report builds without Claude (`py -3` in place of `python3` on Windows):
-
-```bash
-git clone https://github.com/guy-product/pm-voice && cd pm-voice
-python3 plugins/pm-voice/scripts/voice.py init demo --example
-python3 plugins/pm-voice/scripts/voice.py --ws demo ingest
-python3 plugins/pm-voice/scripts/voice.py --ws demo build
-```
-
-Open `demo/report.html`.
-
-For your own customers, install the plugin and say "set up customer voice" in Claude Code:
+## Try it
 
 ```bash
 claude plugin install pm-voice --marketplace guy-product/pm-voice
+claude "/pm-voice:voice example"
 ```
-
-Quotes are checked word by word, so the text must be in a language that puts spaces between words. Chinese, Japanese and Thai are not read yet.
 
 ## More
 
