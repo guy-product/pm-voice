@@ -2,30 +2,23 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Give it your customer calls, emails, Slack threads and tickets. It tells you what customers and POCs need, ranked by the accounts behind each need, and every quote is checked word for word against the source.
+Give it your customer calls, emails, Slack threads and tickets, and it ranks what customers and POCs need by the accounts that raise it. A script checks every quote word for word against the source.
 
-- **Ranks needs by accounts, not noise.** An account counts once, however often it repeats itself
-- **Weighs only what you choose.** Revenue, tier, stage, recency, or nothing
-- **Tracks promises and POCs.** What your team committed to, and what slipped
-- **Shows what costs you.** Lost deals and revenue at risk, with the themes behind them
+- **Ranks by accounts.** Each account counts once per theme
+- **Weighs only what you choose.** That can be revenue, tier, recency or none
+- **Tracks promises.** It shows what your team committed to and what slipped
+- **Shows revenue at risk.** It finds customers who renew soon and show churn signals
 
 ## See it
 
 ```text
-Top themes (Rosterkind, a made-up staff scheduling app for cafes, shops and gyms, 35 documents, 131 checked items)
-
 | # | Theme                       | Score | Accounts | ARR   | Pipeline |
 | 1 | Automatic scheduling        | 100   | 3        | $420K | $450K    |
-| 2 | Live time clock connection  | 63    | 2        |       | $450K    |  65% from Northgate Hotels
+| 2 | Live time clock connection  | 63    | 2        |       | $450K    |
 | 3 | Too many swap approvals     | 40    | 4        | $870K |          |
-| 4 | Payroll export              | 39    | 4        | $450K |          |
-
-Promise slipped: Northgate Hotels, automatic scheduling before the pilot ends (Rafi, 2026-11-10), now mid-January (Noa, 2026-12-03)
-Revenue at risk: Willowbrook Pharmacies, $60K, renews in 22 days: bulk edit shifts, payroll export, swap approvals
-Clockwell, named by lost accounts: Emberline Cinemas (churned), Tidewell Garden Centres (lost)
 ```
 
-The report is one HTML file with tabs for themes, accounts, promises, POCs, competitors, lost deals, risk and coverage.
+[The full example](docs/example.md), from a made-up company, also has promises and revenue at risk.
 
 ## Try it
 
